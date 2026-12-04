@@ -51,11 +51,6 @@ updates:
           - "react-router-dom"
         update-types:
           - "major"
-      capacitor:
-        patterns:
-          - "@capacitor/*"
-        update-types:
-          - "major"
       react:
         patterns:
           - "react"

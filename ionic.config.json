@@ -1,7 +1,5 @@
 {
   "name": "mario-kart-tournament",
-  "integrations": {
-    "capacitor": {}
-  },
+  "integrations": {},
   "type": "react-vite"
 }
