@@ -18,11 +18,11 @@
     "ionic_build": "ionic build --prod"
   },
   "dependencies": {
-    "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.6.2",
-    "@capacitor/haptics": "8.0.2",
-    "@capacitor/keyboard": "8.0.6",
-    "@capacitor/status-bar": "8.0.4",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/keyboard": "9.0.0",
+    "@capacitor/status-bar": "9.0.2",
     "@ionic/react": "9.0.14",
     "@ionic/react-router": "9.0.14",
     "@stomp/stompjs": "7.5.0",
@@ -45,7 +45,7 @@
     "swiper": "14.5.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "9.0.0",
     "@eslint/js": "9.39.5",
     "@ionic/cli": "7.2.1",
     "@testing-library/dom": "10.4.2",
