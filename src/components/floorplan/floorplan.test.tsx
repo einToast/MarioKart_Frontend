@@ -72,6 +72,12 @@ describe('FloorPlanView', () => {
 describe('FloorPlanEditor', () => {
     let latest: FloorPlan;
 
+    beforeAll(() => {
+        // jsdom never has an active pointer, so its pointer capture throws for fired events
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+    });
+
     const Harness = ({ initial }: { initial: FloorPlan }) => {
         const [plan, setPlan] = useState(initial);
         latest = plan;

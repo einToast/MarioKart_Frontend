@@ -20,7 +20,7 @@ const transformOf = (image: HTMLElement) => {
 
 describe('ZoomablePhoto', () => {
     beforeAll(() => {
-        // jsdom has no pointer capture
+        // jsdom never has an active pointer, so its pointer capture throws for fired events
         Element.prototype.setPointerCapture = vi.fn();
     });
 
