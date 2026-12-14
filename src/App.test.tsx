@@ -25,6 +25,10 @@ describe('App', () => {
             .get('/public/teams/sortedByGroupPoints', makeTeams());
     });
 
+    // Ionic's router re-renders from cleanup timers of up to 300 ms that survive unmounting;
+    // let them run out before jsdom is torn down, or they hit a missing window
+    afterAll(() => new Promise(resolve => setTimeout(resolve, 400)));
+
     describe('for a visitor who is not logged in', () => {
         it('opens the team login', async () => {
             renderAppAt('/');

@@ -42,6 +42,10 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
+    // Vitest resolves with ['node', 'development|production'], which picks the CJS build of react-router v7
+    // while Node itself loads its ESM build (via `module-sync`) for react-router-dom and @ionic/react-router.
+    // Two builds mean two router contexts, so match Node and resolve the ESM build everywhere.
+    resolve: process.env.VITEST ? { conditions: ['node', 'module-sync', 'development|production'] } : undefined,
     test: {
       globals: true,
       environment: 'jsdom',
