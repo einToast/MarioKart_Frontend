@@ -1,7 +1,7 @@
 import { IonAvatar, IonHeader } from '@ionic/react';
 import { pieChart, pieChartOutline } from 'ionicons/icons';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { User } from '../util/api/config/interfaces';
 import { PublicCookiesService } from '../util/service';
 import './Header.css';

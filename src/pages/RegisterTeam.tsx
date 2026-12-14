@@ -9,7 +9,7 @@ import {
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from "react-router";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { LinearGradient } from "react-text-gradients";
 import Toast from "../components/Toast";
 import { LoginProps, User } from '../util/api/config/interfaces';

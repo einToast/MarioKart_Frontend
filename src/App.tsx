@@ -3,7 +3,7 @@ import { IonReactRouter } from '@ionic/react-router';
 import '@ionic/react/css/core.css';
 import { barChart, barChartOutline, gameController, gameControllerOutline, home, homeOutline, informationCircle, informationCircleOutline } from 'ionicons/icons';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { Navigate, Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router';
 
 // Normale Imports für Hauptkomponenten
 import '@ionic/react/css/display.css';

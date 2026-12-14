@@ -7,7 +7,7 @@ import {
 } from "ionicons/icons";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { LinearGradient } from "react-text-gradients";
 import FloorPlanView from "../components/floorplan/FloorPlanView";
 import Header from "../components/Header";
