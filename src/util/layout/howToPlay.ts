@@ -8,11 +8,36 @@ export const MAX_RULE_TEXT_LENGTH = 200;
 export const MAX_VIDEO_URL_LENGTH = 200;
 export const DEFAULT_VIDEO_URL = 'https://www.youtube.com/watch?v=3p25Jjj6UGA';
 
-const YOUTUBE_VIDEO = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})(?:[?&#/].*)?$/;
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
+const VIDEO_ID = /^[\w-]{11}$/;
+
+const parseWebUrl = (url: string): URL | null => {
+    const trimmed = url.trim();
+    try {
+        return new URL(/^https?:\/\//.test(trimmed) ? trimmed : `https://${trimmed}`);
+    } catch {
+        return null;
+    }
+};
+
+const videoIdOf = (url: URL): string | null => {
+    const [, first, second] = url.pathname.split('/');
+    if (url.hostname === 'youtu.be') {
+        return first;
+    }
+    if (!YOUTUBE_HOSTS.has(url.hostname)) {
+        return null;
+    }
+    if (url.pathname === '/watch') {
+        return url.searchParams.get('v');
+    }
+    return first === 'embed' || first === 'shorts' ? second : null;
+};
 
 export const youtubeEmbedUrl = (url: string): string | null => {
-    const match = YOUTUBE_VIDEO.exec(url.trim());
-    return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    const parsed = parseWebUrl(url);
+    const videoId = parsed && videoIdOf(parsed);
+    return videoId && VIDEO_ID.test(videoId) ? `https://www.youtube.com/embed/${videoId}` : null;
 };
 
 const rulesIn = (language: string): string[] => {
