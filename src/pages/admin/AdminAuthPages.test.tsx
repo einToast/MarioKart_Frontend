@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { itRequiresAnAdminSession } from '../../test/adminGuard';
 import { backend, stubDefaultBackend, stubLoggedOutAdmin, stubScheduleState } from '../../test/backend';
 import { expectErrorToast, queryToast } from '../../test/overlays';

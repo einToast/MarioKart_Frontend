@@ -1,8 +1,7 @@
 import { IonButton, IonContent, IonIcon, IonPage, } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from "react-router";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { LinearGradient } from "react-text-gradients";
 import Toast from '../../components/Toast';
 import { PublicCookiesService, PublicUserService } from "../../util/service";

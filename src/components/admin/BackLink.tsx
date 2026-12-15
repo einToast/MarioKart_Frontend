@@ -1,7 +1,7 @@
 import { IonIcon } from "@ionic/react";
 import { arrowBackOutline } from "ionicons/icons";
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import "../../pages/admin/Points.css";
 import { useTranslation } from 'react-i18next';
 
