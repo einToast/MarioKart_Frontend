@@ -8,6 +8,7 @@ describe('youtubeEmbedUrl', () => {
         'https://youtu.be/3p25Jjj6UGA?si=c4boLd7F1PqX2A7c',
         'https://www.youtube.com/embed/3p25Jjj6UGA',
         'https://www.youtube.com/shorts/3p25Jjj6UGA',
+        'http://www.youtube.com/watch?v=3p25Jjj6UGA#t=10',
         ' youtube.com/watch?v=3p25Jjj6UGA ',
     ])('embeds %s', (url) => {
         expect(youtubeEmbedUrl(url)).toBe('https://www.youtube.com/embed/3p25Jjj6UGA');
@@ -18,6 +19,9 @@ describe('youtubeEmbedUrl', () => {
         'https://vimeo.com/123456789',
         'https://www.youtube.com/watch?v=tooShort',
         'https://evil.example/youtube.com/watch?v=3p25Jjj6UGA',
+        'https://youtube.com.evil.example/watch?v=3p25Jjj6UGA',
+        'ftp://youtube.com/watch?v=3p25Jjj6UGA',
+        'https://www.youtube.com/watch#v=3p25Jjj6UGA',
         'javascript:alert(1)',
     ])('refuses to embed "%s"', (url) => {
         expect(youtubeEmbedUrl(url)).toBeNull();

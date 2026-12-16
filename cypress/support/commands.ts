@@ -96,10 +96,12 @@ Cypress.Commands.add('toast', (message: string) => {
 const visibleImageSelectToggle = () => cy.get('.imageSelectToggle').filter((_, toggle) => Cypress.dom.isVisible(toggle));
 
 Cypress.Commands.add('openImageSelect', () => {
-    visibleImageSelectToggle().should('have.length', 1).then(toggle => {
-        if (toggle.attr('aria-expanded') !== 'true') {
-            cy.wrap(toggle).click();
+    visibleImageSelectToggle().should(toggles => {
+        expect(toggles).to.have.length(1);
+        if (toggles.attr('aria-expanded') !== 'true') {
+            toggles[0].click();
         }
+        expect(toggles).to.have.attr('aria-expanded', 'true');
     });
     return visibleImageSelectToggle().parent().find('.imageSelectMenu [role="option"]');
 });

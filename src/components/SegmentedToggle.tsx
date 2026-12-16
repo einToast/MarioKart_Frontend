@@ -10,7 +10,7 @@ interface SegmentedToggleProps<T> {
 }
 
 const SegmentedToggle = <T,>({ options, value, onChange, label, disabled = false }: SegmentedToggleProps<T>) => (
-    <div className="segmentedToggle" role="group" aria-label={label}>
+    <fieldset className="segmentedToggle" aria-label={label}>
         {options.map(option => (
             <button
                 type="button"
@@ -23,7 +23,7 @@ const SegmentedToggle = <T,>({ options, value, onChange, label, disabled = false
                 {option.label}
             </button>
         ))}
-    </div>
+    </fieldset>
 );
 
 export default SegmentedToggle;

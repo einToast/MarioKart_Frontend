@@ -103,6 +103,35 @@ describe('admin Points', () => {
         expect(playedCheckbox(container).checked).toBe(true);
     });
 
+    it('keeps the selected round when the round opened on load arrives later', async () => {
+        stubRounds();
+        const releaseDefaultRound = backend.getLater(`${ROUNDS_URL}/2`, roundWithGames({ id: 2, roundNumber: 2, startTime: '2025-01-08T17:10:00', endTime: '2025-01-08T17:30:00' }));
+        const { container } = renderPage();
+        await waitFor(() => expect(roundSelect().options).toHaveLength(3));
+
+        fireEvent.change(roundSelect(), { target: { value: '1' } });
+        await waitForRound(container, '16:45 - 17:05');
+        releaseDefaultRound();
+
+        await waitFor(() => expect(backend.requestsTo('GET', `${ROUNDS_URL}/2`)).toHaveLength(1));
+        await new Promise(resolve => setTimeout(resolve, 50));
+        expect(timeStamp(container)).toBe('16:45 - 17:05');
+        expect(roundSelect().value).toBe('1');
+    });
+
+    it('does not load the round again when it is selected while it is still loading', async () => {
+        stubRounds();
+        const releaseDefaultRound = backend.getLater(`${ROUNDS_URL}/2`, roundWithGames({ id: 2, roundNumber: 2, startTime: '2025-01-08T17:10:00', endTime: '2025-01-08T17:30:00' }));
+        const { container } = renderPage();
+        await waitFor(() => expect(roundSelect().options).toHaveLength(3));
+
+        fireEvent.change(roundSelect(), { target: { value: '2' } });
+        releaseDefaultRound();
+
+        await waitForRound(container, '17:10 - 17:30');
+        expect(backend.requestsTo('GET', `${ROUNDS_URL}/2`)).toHaveLength(1);
+    });
+
     it('saves the round with all points in one request and confirms', async () => {
         const rounds = stubRounds();
         backend.put(`${ROUNDS_URL}/2/full`, rounds[2]);

@@ -2,6 +2,8 @@
     display: inline-flex;
     flex: 0 0 auto;
     max-width: 100%;
+    min-width: 0;
+    margin: 0;
     gap: 2px;
     padding: 3px;
     border-radius: 999px;

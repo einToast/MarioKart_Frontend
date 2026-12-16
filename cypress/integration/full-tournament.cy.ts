@@ -68,6 +68,14 @@ const asAdmin = (path: string) => {
   cy.visit(path);
 };
 
+let interceptCount = 0;
+const interceptOnce = (method: string, url: string): `@${string}` => {
+  interceptCount += 1;
+  const alias = `request${interceptCount}`;
+  cy.intercept(method, url).as(alias);
+  return `@${alias}`;
+};
+
 const confirmInControlCenter = (action: string) => {
   asAdmin('/admin/control');
   cy.contains('ion-button', action).click();
@@ -76,7 +84,7 @@ const confirmInControlCenter = (action: string) => {
 };
 
 const changeBreak = (change: { beforeRound?: BackendRound; ended?: boolean }) => {
-  cy.intercept('PUT', '**/admin/schedule/break').as('breakChanged');
+  const breakChanged = interceptOnce('PUT', '**/admin/schedule/break');
   asAdmin('/admin/control');
   cy.contains('ion-button', 'Pause ändern').click();
   if (change.beforeRound) {
@@ -86,12 +94,12 @@ const changeBreak = (change: { beforeRound?: BackendRound; ended?: boolean }) =>
     cy.get('ion-modal').contains('.borderContainer', 'Pause beendet').contains('button', 'Ja').click();
   }
   cy.get('ion-modal').contains('ion-button', 'Pause ändern').click();
-  cy.wait('@breakChanged').its('response.statusCode').should('eq', 200);
+  cy.wait(breakChanged).its('response.statusCode').should('eq', 200);
 };
 
 const sendNotification = (title: string, message: string, teamName?: string) => {
-  cy.intercept('POST', '**/admin/notification/send*').as('allNotified');
-  cy.intercept('POST', '**/admin/notification/send/*').as('teamNotified');
+  const allNotified = interceptOnce('POST', '**/admin/notification/send*');
+  const teamNotified = interceptOnce('POST', '**/admin/notification/send/*');
   asAdmin('/admin/control');
   cy.contains('ion-button', 'Benachrichtigung senden').click();
   if (teamName) {
@@ -100,7 +108,7 @@ const sendNotification = (title: string, message: string, teamName?: string) => 
   cy.contains('ion-modal .borderContainer p', /^Titel$/).siblings('input').type(title);
   cy.contains('ion-modal .borderContainer p', /^Nachricht$/).siblings('input').type(message);
   cy.get('ion-modal').contains('ion-button', 'Benachrichtigung senden').click();
-  cy.wait(teamName ? '@teamNotified' : '@allNotified').its('response.statusCode').should('eq', 200);
+  cy.wait(teamName ? teamNotified : allNotified).its('response.statusCode').should('eq', 200);
 };
 
 const registerInApp = (teamName: string, characterName: string) => {
@@ -128,14 +136,17 @@ const onNewPhone = (teamName: string) => {
 const scoreRound = (round: string, pointsByCharacter: Record<string, number>, played = true) => {
   asAdmin('/admin/points');
   cy.get('select#round').select(round);
+  cy.get('select#round').find('option:selected').should('have.text', round);
   cy.get('ion-accordion').its('length').then(games => {
     for (let game = 0; game < games; game++) {
-      cy.get('ion-accordion').eq(game).should(accordion => {
-        if (accordion.hasClass('accordion-collapsed')) {
-          accordion.find('ion-item[slot="header"]')[0].click();
-        }
-        expect(accordion).to.have.class('accordion-expanded');
-      });
+      cy.get('ion-accordion').eq(game)
+        .should(accordion => expect(accordion.is('.accordion-collapsed, .accordion-expanded'), 'game at rest').to.equal(true))
+        .then(accordion => {
+          if (accordion.hasClass('accordion-collapsed')) {
+            cy.get('ion-accordion').eq(game).find('ion-item[slot="header"]').click();
+          }
+        });
+      cy.get('ion-accordion').eq(game).should('have.class', 'accordion-expanded');
       cy.get('ion-accordion').eq(game).find('.characterInput').its('length').then(players => {
         for (let player = 0; player < players; player++) {
           cy.get('ion-accordion').eq(game).find('.characterInput').eq(player).find('img').invoke('attr', 'src')
@@ -169,9 +180,9 @@ const toggleQuestion = (questionText: string, toggle: string) => {
     if (item.find(`[title="${toggle}"]`).length === 0) {
       return;
     }
-    cy.intercept('PUT', '**/admin/survey/*').as('questionChanged');
+    const questionChanged = interceptOnce('PUT', '**/admin/survey/*');
     cy.wrap(item).find(`[title="${toggle}"]`).click();
-    cy.wait('@questionChanged').its('response.statusCode').should('eq', 200);
+    cy.wait(questionChanged).its('response.statusCode').should('eq', 200);
   });
   surveyItem(questionText).find(`[title="${TOGGLED[toggle]}"]`).should('exist');
 };
@@ -213,14 +224,14 @@ const setSurveyKeyMode = (mode: 'Aus' | 'Schlüssel verteilen' | 'Nur mit Schlü
 };
 
 const answer = (questionText: string, choose: () => void) => {
-  cy.intercept('POST', '**/public/survey/answer').as('answer');
+  const answered = interceptOnce('POST', '**/public/survey/answer');
   cy.get('a[title="Umfragen"]').click();
   cy.contains('ion-accordion', questionText).within(() => {
     cy.get('ion-item[slot="header"]').click();
     choose();
     cy.contains('ion-button', /speichern/i).click();
   });
-  return cy.wait('@answer').its('response.statusCode').then(status => {
+  return cy.wait(answered).its('response.statusCode').then(status => {
     if (status < 300) {
       cy.contains('ion-accordion', questionText).should('have.class', 'accordion-collapsed');
     }
@@ -251,7 +262,7 @@ const countVotes = (options: string[], votes: string[]) =>
   options.map(option => votes.filter(vote => vote === option).length);
 
 const showView = (view: string) => {
-  cy.contains('.ion-page:not(.ion-page-hidden) .flexStart', 'Spielplan').contains('button', view).click({ force: true });
+  cy.contains('.ion-page:not(.ion-page-hidden) .flexStart', 'Spielplan').contains('button', view).click({ scrollBehavior: 'center' });
 };
 
 const currentGame = () => cy.contains('h3', 'Aktuelles Spiel').parents('.flexSpiel');
@@ -567,9 +578,11 @@ describe('a whole tournament', () => {
     cy.contains('p', PROGRAM[1].time).should('contain', PROGRAM[1].text);
 
     cy.setCookie('language', 'de');
+    const reset = interceptOnce('DELETE', '**/admin/settings/reset');
     asAdmin('/admin/control');
     cy.contains('ion-button', 'Anwendung zurücksetzen').click();
     cy.get('ion-modal ion-button.round:not(.secondary)').click();
+    cy.wait(reset).its('response.statusCode').should('eq', 200);
     cy.request(`${API_URL}/public/teams`).its('body').should('have.length', 0);
     cy.request(`${API_URL}/public/settings`).its('body.defaultLanguage').should('eq', 'de');
   });
