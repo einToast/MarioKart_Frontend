@@ -29,10 +29,15 @@ const Points: React.FC = () => {
     const ocrProvider = selectedOcrProvider || (ocrProviders.includes(standardOcrProvider) ? standardOcrProvider : ocrProviders[0] ?? '');
 
     const location = useLocation();
+    const latestRoundRequest = useRef<{ id: number } | null>(null);
 
     const getSelectedRound = (id: number) => {
-        const round = AdminScheduleService.getRoundById(id);
-        round.then((round) => {
+        const request = { id };
+        latestRoundRequest.current = request;
+        AdminScheduleService.getRoundById(id).then((round) => {
+            if (latestRoundRequest.current !== request) {
+                return;
+            }
             round.games ??= [];
             round.games.sort((a, b) => a.id - b.id);
             round.games.forEach(game => {
@@ -124,6 +129,12 @@ const Points: React.FC = () => {
         });
     }, [location]);
 
+    const selectRound = (id: number) => {
+        if (id !== latestRoundRequest.current?.id) {
+            getSelectedRound(id);
+        }
+    };
+
     const toggleAccordion = (accordionId: string) => {
         setOpenAccordion(previous => previous === accordionId ? undefined : accordionId);
     };
@@ -153,7 +164,7 @@ const Points: React.FC = () => {
                             name="round"
                             id="round"
                             value={round?.id ?? ''}
-                            onChange={(e) => getSelectedRound(Number.parseInt(e.target.value))}
+                            onChange={(e) => selectRound(Number.parseInt(e.target.value))}
                         >
                             {(() => {
                                 let finalCount = 0;
