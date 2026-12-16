@@ -1,0 +1,64 @@
+name: Nightly integration tests
+
+on:
+  schedule:
+    - cron: '21 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+
+    env:
+      REACT_APP_BACKEND_PROTOCOL: http
+      REACT_APP_BACKEND_URL: localhost
+      REACT_APP_BACKEND_PORT: 8080
+      REACT_APP_BACKEND_PATH: api
+      REACT_APP_BACKEND_WS_PROTOCOL: http
+      REACT_APP_BACKEND_WS_URL: localhost
+      REACT_APP_BACKEND_WS_PORT: 8080
+      REACT_APP_BACKEND_WS_PATH: api/ws
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Cypress binary
+        run: ./node_modules/.bin/cypress install
+
+      - name: Start backend, schedule and PostgreSQL
+        run: |
+          SECRET_KEY="$(openssl rand -base64 32)" docker compose -f cypress/integration/compose.yml up -d --wait
+
+      - name: Build and serve production build
+        run: |
+          npm run serve.integration > preview-server.log 2>&1 &
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail --output /dev/null http://localhost:5173; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Production build was not served within 120 seconds:"
+          cat preview-server.log
+          exit 1
+
+      - name: Run integration tests
+        run: npm run test.integration
+
+      - name: Show backend and schedule logs
+        if: failure()
+        run: SECRET_KEY=unused docker compose -f cypress/integration/compose.yml logs --no-color backend schedule
