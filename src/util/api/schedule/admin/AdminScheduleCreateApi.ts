@@ -1,7 +1,6 @@
-import axios from 'axios';
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { toApiError } from "../../config/apiError";
 import { RoundReturnDTO, ScheduleInputDTO } from '../../config/dto';
-import i18n from "../../../../i18n";
 
 const BASE_URL = ApiPath.createPath('ADMIN', 'SCHEDULE');
 
@@ -10,22 +9,14 @@ export const createSchedule = async (scheduleInput: ScheduleInputDTO): Promise<R
         const response = await apiClient.post<RoundReturnDTO[]>(`${BASE_URL}/create/schedule`, scheduleInput);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 409) {
-                throw new Error(i18n.t('errors.scheduleExists'));
-            } else if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.notEnoughTeamsForSchedule'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 400) {
-                throw new Error(i18n.t('errors.invalidScheduleParameters'));
-            } else if (error.response?.status ===  500) {
-                throw new Error(i18n.t('errors.notificationNotSent'));
-            } else {
-                throw new Error(i18n.t('errors.scheduleNotCreated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            409: 'errors.scheduleExists',
+            404: 'errors.notEnoughTeamsForSchedule',
+            401: 'errors.unauthorized',
+            400: 'errors.invalidScheduleParameters',
+            500: 'errors.notificationNotSent',
+            default: 'errors.scheduleNotCreated',
+        });
     }
 };
 
@@ -34,21 +25,13 @@ export const createFinalSchedule = async (): Promise<RoundReturnDTO[]> => {
         const response = await apiClient.post<RoundReturnDTO[]>(`${BASE_URL}/create/final_schedule`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 409) {
-                throw new Error(i18n.t('errors.finalExists'));
-            } else if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.notEnoughTeams'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 400) {
-                throw new Error(i18n.t('errors.roundsNotPlayed'));
-            } else if (error.response?.status === 500) {
-                throw new Error(i18n.t('errors.notificationNotSent'));
-            } else {
-                throw new Error(i18n.t('errors.finalNotCreated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            409: 'errors.finalExists',
+            404: 'errors.notEnoughTeams',
+            401: 'errors.unauthorized',
+            400: 'errors.roundsNotPlayed',
+            500: 'errors.notificationNotSent',
+            default: 'errors.finalNotCreated',
+        });
     }
 };

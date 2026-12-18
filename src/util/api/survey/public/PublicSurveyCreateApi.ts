@@ -1,24 +1,25 @@
-import axios from "axios";
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { ErrorKey, toApiError } from "../../config/apiError";
 import { AnswerInputDTO, AnswerReturnDTO } from "../../config/dto";
-import i18n from "../../../../i18n";
+import { AxiosError } from "axios";
 
 const BASE_URL = ApiPath.createPath('PUBLIC', 'SURVEY');
 
-const answerErrorMessage = (status: number | undefined, details: string): string => {
-    switch (status) {
+const answerErrorKey = (error: AxiosError): ErrorKey => {
+    const details = String(error.response?.data);
+    switch (error.response?.status) {
         case 429:
-            return details.includes("survey key") ? i18n.t('errors.alreadyAnswered') : i18n.t('errors.tooManyAnswers');
+            return details.includes("survey key") ? 'errors.alreadyAnswered' : 'errors.tooManyAnswers';
         case 403:
-            return i18n.t('errors.surveyKeyRequired');
+            return 'errors.surveyKeyRequired';
         case 409:
-            return i18n.t('errors.questionNotAnswerable');
+            return 'errors.questionNotAnswerable';
         case 404:
-            return i18n.t('errors.questionNotFound');
+            return 'errors.questionNotFound';
         case 400:
-            return details.includes("Invalid answer") ? i18n.t('errors.invalidAnswer') : i18n.t('errors.notAuthenticated');
+            return details.includes("Invalid answer") ? 'errors.invalidAnswer' : 'errors.notAuthenticated';
         default:
-            return i18n.t('errors.answerNotSubmitted');
+            return 'errors.answerNotSubmitted';
     }
 }
 
@@ -27,9 +28,6 @@ export const submitAnswer = async (answer: AnswerInputDTO): Promise<AnswerReturn
         const response = await apiClient.post(`${BASE_URL}/answer`, answer);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw new Error(answerErrorMessage(error.response?.status, String(error.response?.data)));
-        }
-        throw error;
+        throw toApiError(error, answerErrorKey);
     }
 }

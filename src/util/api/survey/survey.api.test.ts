@@ -45,14 +45,14 @@ describe('PublicSurveyApi', () => {
         backend.fail('POST', '/public/survey/answer', 429, 'Answer already submitted for this survey key');
 
         await expect(PublicSurveyApi.submitAnswer(answerInput))
-            .rejects.toThrow(new Error('Du hast diese Frage bereits beantwortet'));
+            .rejects.toMatchObject({ name: 'ApiError', message: 'Du hast diese Frage bereits beantwortet', status: 429 });
     });
 
     it('submitAnswer tells an invalid answer apart from a missing login on HTTP 400', async () => {
         backend.fail('POST', '/public/survey/answer', 400, 'Invalid answer: the answer type does not match the question.');
 
         await expect(PublicSurveyApi.submitAnswer(answerInput))
-            .rejects.toThrow(new Error('Die Antwort ist ungültig'));
+            .rejects.toMatchObject({ name: 'ApiError', message: 'Die Antwort ist ungültig', status: 400 });
     });
 
     describeEndpoint('getVisibleQuestions', {

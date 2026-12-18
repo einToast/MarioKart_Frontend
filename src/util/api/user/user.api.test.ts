@@ -41,7 +41,7 @@ describe('PublicUserApi', () => {
         it('translates HTTP 401 into "Login abgelaufen"', async () => {
             backend.fail('GET', '/public/user/login/check', 401);
 
-            await expect(PublicUserApi.check()).rejects.toThrow(new Error('Login abgelaufen'));
+            await expect(PublicUserApi.check()).rejects.toMatchObject({ name: 'ApiError', message: 'Login abgelaufen', status: 401 });
         });
 
         it('passes every other axios error through untranslated', async () => {
