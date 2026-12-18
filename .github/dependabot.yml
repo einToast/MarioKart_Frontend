@@ -14,12 +14,6 @@ updates:
       timezone: "Europe/Berlin"
     open-pull-requests-limit: 50
     ignore:
-      - dependency-name: "eslint"
-        versions:
-          - ">= 10"
-      - dependency-name: "@eslint/js"
-        versions:
-          - ">= 10"
       - dependency-name: "react-router"
         versions:
           - ">= 8"
