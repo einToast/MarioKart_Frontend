@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, use, useEffect } from 'react';
 import WebSocketService from "../util/service/websockets/WebSocketService";
 import { WebSocketProviderProps } from '../util/api/config/interfaces';
 
@@ -13,18 +13,18 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
         return () => {
             wsService.disconnect();
         };
-    }, []);
+    }, [wsService]);
 
     return (
-        <WebSocketContext.Provider value={wsService}>
+        <WebSocketContext value={wsService}>
             {children}
-        </WebSocketContext.Provider>
+        </WebSocketContext>
     );
 };
 
 // Custom Hook, um den WebSocketContext zu verwenden
 export const useWebSocket = () => {
-    const context = useContext(WebSocketContext);
+    const context = use(WebSocketContext);
     if (context === null) {
         throw new Error('useWebSocket must be used within a WebSocketProvider');
     }

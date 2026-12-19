@@ -1,6 +1,6 @@
 import { IonAccordion, IonButton, IonIcon, IonItem, } from "@ionic/react";
 import { megaphoneOutline, statsChartOutline } from "ionicons/icons";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "../../pages/admin/Points.css";
 import '../../pages/Survey.css';
 import { QuestionReturnDTO } from "../../util/api/config/dto";
@@ -16,10 +16,10 @@ const FreeTextSurveyComponent: React.FC<{ freeTextQuestion: QuestionReturnDTO, t
     const display = localize(freeTextQuestion);
     const [text, setText] = useState<string>('');
 
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
-    const [indicator, setIndicator] = useState<string>('');
+    const indicator = freeTextQuestion.active ? megaphoneOutline : statsChartOutline;
 
     const handleSaveVote = () => {
         PublicSurveyService.submitAnswer(freeTextQuestion, text, user?.teamId || -1)
@@ -37,20 +37,6 @@ const FreeTextSurveyComponent: React.FC<{ freeTextQuestion: QuestionReturnDTO, t
                 setShowToast(true);
             });
     };
-
-    const handleVoteStatus = () => {
-        if (!freeTextQuestion.active) {
-            setIndicator(statsChartOutline)
-        } else {
-            setIndicator(megaphoneOutline)
-        }
-    }
-
-    useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-
-        handleVoteStatus();
-    }, [freeTextQuestion.active]);
 
     return (
         <IonAccordion value={freeTextQuestion.id.toString()}>

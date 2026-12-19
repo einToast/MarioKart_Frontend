@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { expect } from 'vitest';
 import { errorToastColor, successToastColor } from '../util/api/config/constants';
 
@@ -43,13 +43,15 @@ interface FakeIonModalProps {
 // the React tree and leaves it in the document after a test unmounts. Like the real one, this
 // renders its children only while open and fires `onDidDismiss` once `isOpen` is withdrawn
 export const FakeIonModal: React.FC<FakeIonModalProps> = ({ isOpen, onDidDismiss, children }) => {
-    const wasOpen = useRef(false);
+    const wasOpenRef = useRef(false);
+
+    const dismiss = useEffectEvent(() => onDidDismiss?.());
 
     useEffect(() => {
-        if (wasOpen.current && !isOpen) {
-            onDidDismiss?.();
+        if (wasOpenRef.current && !isOpen) {
+            dismiss();
         }
-        wasOpen.current = Boolean(isOpen);
+        wasOpenRef.current = Boolean(isOpen);
     }, [isOpen]);
 
     return isOpen ? <dialog open>{children}</dialog> : null;

@@ -1,6 +1,6 @@
 import { IonButton, IonContent, IonIcon, IonItem, IonModal } from '@ionic/react';
 import { arrowForwardOutline } from "ionicons/icons";
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import "../../pages/admin/SurveyAdmin.css";
 import { QuestionReturnDTO, QuestionType } from "../../util/api/config/dto";
 import { SurveyModalResult } from "../../util/api/config/interfaces";
@@ -87,7 +87,9 @@ const SurveyChangeModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
             });
     };
 
-    useEffect(() => {
+    const [shownModal, setShownModal] = useState<boolean | null>(null);
+    if (shownModal !== showModal) {
+        setShownModal(showModal);
         setQuestionText(question.questionText);
         setQuestionType(question.questionType);
         setOptions((question.options) ? question.options : ['']);
@@ -95,8 +97,7 @@ const SurveyChangeModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
         setFinalTeamsOnly(question.finalTeamsOnly);
         setOneAnswerPerKey(question.oneAnswerPerKey);
         translation.reset(question.translations);
-
-    }, [showModal]);
+    }
 
     return (
         <IonModal isOpen={showModal} onDidDismiss={() => closeModal({ surveyChanged: false })}>

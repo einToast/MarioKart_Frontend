@@ -19,7 +19,8 @@ import { SwitchDTO } from '../util/api/config/dto';
 import { FloorPlan, ProgramRow, ShowTab2Props } from '../util/api/config/interfaces';
 import { parseFloorPlan } from '../util/layout/floorPlan';
 import { defaultProgram, PROGRAM_ICONS, resolveProgram, toProgramRow } from '../util/layout/program';
-import { NotificationService, PublicCookiesService, PublicScheduleService, PublicSettingsService } from "../util/service";
+import { NotificationService, PublicCookiesService, PublicSettingsService } from "../util/service";
+import { useUpdateShowTab2 } from '../hooks/useUpdateShowTab2';
 import './Tab3.css';
 import { useTranslation } from 'react-i18next';
 import { useLocalize } from '../hooks/useLocalize';
@@ -28,7 +29,7 @@ const Tab3: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
     const { t } = useTranslation();
     const localize = useLocalize();
 
-    const [notificationEnabled, setNotificationEnabled] = useState<boolean>(PublicCookiesService.getNotificationsEnabled());
+    const [notificationEnabled, setNotificationEnabled] = useState<boolean>(() => PublicCookiesService.getNotificationsEnabled());
     const [showNotificationHelp, setShowNotificationHelp] = useState<boolean>(false);
 
     const [floorPlan, setFloorPlan] = useState<FloorPlan | null>(null);
@@ -41,10 +42,12 @@ const Tab3: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
 
     const location = useLocation();
 
-    const updateShowTab2 = () => {
-        PublicScheduleService.isRankingShown().then(props.setShowTab2).catch(error => {
-            console.error("Error fetching schedule data:", error);
-        });
+    const updateShowTab2 = useUpdateShowTab2(props.setShowTab2);
+
+    const [shownLocation, setShownLocation] = useState(location);
+    if (shownLocation !== location) {
+        setShownLocation(location);
+        setNotificationEnabled(PublicCookiesService.getNotificationsEnabled());
     }
 
     const loadSettings = async () => {
@@ -74,12 +77,11 @@ const Tab3: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
     useEffect(() => {
 
         updateShowTab2();
-        setNotificationEnabled(PublicCookiesService.getNotificationsEnabled());
 
         loadSettings().catch(error => {
             console.error("Error fetching settings:", error);
         });
-    }, [location])
+    }, [location, updateShowTab2])
 
     const enableNotifications = async () => {
         try {

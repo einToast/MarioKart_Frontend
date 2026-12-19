@@ -12,7 +12,8 @@ import Toast from '../components/Toast';
 import { useWebSocketConnection } from '../hooks/useWebSocketConnection';
 import { QuestionReturnDTO, QuestionType } from "../util/api/config/dto";
 import { ShowTab2Props } from '../util/api/config/interfaces';
-import { PublicScheduleService, PublicSurveyService } from '../util/service';
+import { PublicSurveyService } from '../util/service';
+import { useUpdateShowTab2 } from '../hooks/useUpdateShowTab2';
 import './Survey.css';
 import { useTranslation } from 'react-i18next';
 
@@ -57,11 +58,7 @@ const Survey: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
             });
     };
 
-    const updateShowTab2 = () => {
-        PublicScheduleService.isRankingShown().then(props.setShowTab2).catch(error => {
-            console.error("Error fetching schedule data:", error);
-        });
-    }
+    const updateShowTab2 = useUpdateShowTab2(props.setShowTab2);
 
     const closeQuestion = () => setOpenQuestion(undefined);
 
@@ -137,7 +134,7 @@ const Survey: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                 setError(error.message);
                 setShowToast(true);
             });
-    }, [location]);
+    }, [location, updateShowTab2]);
 
     return (
         <IonPage>

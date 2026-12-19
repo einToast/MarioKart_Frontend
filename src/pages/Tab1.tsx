@@ -1,5 +1,5 @@
 import { IonContent, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Header from "../components/Header";
 import './Tab1.css';
 
@@ -16,17 +16,17 @@ import { ShowTab2Props, User } from '../util/api/config/interfaces';
 import { PublicCookiesService, PublicScheduleService } from '../util/service';
 import { useTranslation } from 'react-i18next';
 
-const Tab1: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
+const Tab1: React.FC<ShowTab2Props> = ({ setShowTab2 }: ShowTab2Props) => {
     const { t } = useTranslation();
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
-    const [selectedOption, setSelectedOption] = useState(OWN_GAMES);
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
+    const [selectedOption, setSelectedOption] = useState(() => PublicCookiesService.getSelectedGamesOption() || OWN_GAMES);
 
     const [showToast, setShowToast] = useState<boolean>(false);
 
-    const [loading, setLoading] = useState<boolean>(true);
+    const [loading, setLoading] = useState<boolean>(false);
 
     const location = useLocation();
-    const isFirstLocation = useRef(true);
+    const isFirstLocationRef = useRef(true);
 
     const {
         currentRound,
@@ -47,12 +47,25 @@ const Tab1: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
         PublicCookiesService.setSelectedGamesOption(option);
     };
 
-    const updateShowTab2 = () => {
+    const updateShowTab2 = useCallback(() => {
         PublicScheduleService.getOverview().then(overview => {
-            props.setShowTab2(PublicScheduleService.isTab2Shown(overview));
+            setShowTab2(PublicScheduleService.isTab2Shown(overview));
         }).catch(error => {
             console.error("Error fetching schedule data:", error);
         });
+    }, [setShowTab2]);
+
+    const [shownError, setShownError] = useState(error);
+    if (shownError !== error) {
+        setShownError(error);
+        if (error) {
+            setShowToast(true);
+        }
+    }
+    const [shownLocation, setShownLocation] = useState(location);
+    if (shownLocation !== location) {
+        setShownLocation(location);
+        setSelectedOption(PublicCookiesService.getSelectedGamesOption() || OWN_GAMES);
     }
 
     const handleRefresh = async (event: CustomEvent) => {
@@ -69,26 +82,10 @@ const Tab1: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
     };
 
     useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-    }, []);
-
-    useEffect(() => {
         if (showTab2 !== null) {
-            props.setShowTab2(showTab2);
+            setShowTab2(showTab2);
         }
-    }, [showTab2]);
-
-    useEffect(() => {
-        if (error) {
-            setShowToast(true);
-        }
-    }, [error]);
-
-    useEffect(() => {
-        if (currentRound === null || nextRound === null || error) {
-            setLoading(false);
-        }
-    }, [currentRound, nextRound, error]);
+    }, [showTab2, setShowTab2]);
 
     useEffect(() => {
         if (selectedOption === ALL_GAMES) {
@@ -99,13 +96,12 @@ const Tab1: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
     }, [selectedOption]);
 
     useEffect(() => {
-        setSelectedOption(PublicCookiesService.getSelectedGamesOption() || OWN_GAMES);
-        if (isFirstLocation.current) {
-            isFirstLocation.current = false;
+        if (isFirstLocationRef.current) {
+            isFirstLocationRef.current = false;
             return;
         }
         updateShowTab2();
-    }, [location]);
+    }, [location, updateShowTab2]);
 
     return (
         <IonPage>

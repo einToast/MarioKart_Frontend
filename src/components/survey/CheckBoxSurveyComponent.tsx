@@ -1,56 +1,46 @@
 import { IonAccordion, IonButton, IonIcon, IonItem, } from "@ionic/react";
-import { checkmarkCircleOutline, megaphoneOutline, statsChartOutline } from "ionicons/icons";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "../../pages/admin/Points.css";
-import { QuestionReturnDTO } from "../../util/api/config/dto";
+import { AnswerCookieDTO, QuestionReturnDTO } from "../../util/api/config/dto";
 import { User } from "../../util/api/config/interfaces";
 import { PublicCookiesService, PublicSurveyService } from "../../util/service";
 import Toast from '../Toast';
 import { useTranslation } from 'react-i18next';
 import { useLocalize } from '../../hooks/useLocalize';
+import { voteIndicator } from './voteIndicator';
+
+const votedIds = (answer: AnswerCookieDTO | -1): number[] => {
+    if (answer === -1) {
+        return [-1];
+    }
+    if (typeof answer.answerId === 'string' && answer.answerId.includes(',')) {
+        return answer.answerId.split(',').map(Number);
+    }
+    return [Number.parseInt(answer.answerId)];
+};
 
 const CheckBoxSurveyComponent: React.FC<{ checkBoxQuestion: QuestionReturnDTO, toggleAccordion: () => void }> = ({ checkBoxQuestion, toggleAccordion }) => {
     const { t } = useTranslation();
     const localize = useLocalize();
     const display = localize(checkBoxQuestion);
+    const { active, id: questionId } = checkBoxQuestion;
     const [votes, setVotes] = useState<number[]>([]);
-    const [votedId, setVotedId] = useState<number[]>([-1]);
     const [results, setResults] = useState<number[]>([0, 0, 0, 0]);
 
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
-    const [indicator, setIndicator] = useState<string>('');
 
-    useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-
-        getVote();
-        if (!checkBoxQuestion.active) {
-            showResults();
-        }
-    }, [checkBoxQuestion.active]);
-
-    const getVote = () => {
-        const vote = PublicSurveyService.getAnswerCookie(checkBoxQuestion.questionText + checkBoxQuestion.id);
-
-        if (vote !== -1) {
-            if (typeof vote.answerId === 'string' && vote.answerId.includes(',')) {
-                setVotedId(vote.answerId.split(',').map(Number));
-            } else {
-                setVotedId([Number.parseInt(vote.answerId)]);
-            }
-            handleVoteStatus(vote.answerId);
-        } else {
-            handleVoteStatus(-1);
-        }
-    }
+    const answerCookieKey = checkBoxQuestion.questionText + checkBoxQuestion.id;
+    const [answer, setAnswer] = useState(() => PublicSurveyService.getAnswerCookie(answerCookieKey));
+    const votedId = votedIds(answer);
+    const indicator = voteIndicator(active, answer);
 
     const handleSaveVote = () => {
         PublicSurveyService.submitAnswer(checkBoxQuestion, votes, user?.teamId || -1)
             .then(vote => {
                 if (vote) {
-                    getVote();
+                    setAnswer(PublicSurveyService.getAnswerCookie(answerCookieKey));
                     toggleAccordion();
                 } else {
                     setError(t('survey.voteNotSaved'));
@@ -71,26 +61,20 @@ const CheckBoxSurveyComponent: React.FC<{ checkBoxQuestion: QuestionReturnDTO, t
         }
     }
 
-    const handleVoteStatus = (vote: string | number) => {
-        if (!checkBoxQuestion.active) {
-            setIndicator(statsChartOutline)
-        } else if (vote === undefined || vote === -1) {
-            setIndicator(megaphoneOutline)
-        } else {
-            setIndicator(checkmarkCircleOutline)
-        }
-    }
-
-    const showResults = () => {
-        if (!checkBoxQuestion.active) {
-            PublicSurveyService.getStatisticsOfQuestion(checkBoxQuestion.id)
+    const showResults = useCallback(() => {
+        if (!active) {
+            PublicSurveyService.getStatisticsOfQuestion(questionId)
                 .then(setResults)
                 .catch(error => {
                     setError(error.message);
                     setShowToast(true);
                 });
         }
-    }
+    }, [active, questionId]);
+
+    useEffect(() => {
+        showResults();
+    }, [showResults]);
 
     return (
         <IonAccordion value={checkBoxQuestion.id.toString()}>

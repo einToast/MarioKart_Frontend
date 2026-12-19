@@ -31,7 +31,6 @@ const HowToPlay: React.FC = () => {
     const { t } = useTranslation();
     const [videoUrl, setVideoUrl] = useState<string>('');
     const [rows, setRows] = useState<HowToPlayRuleRow[]>([]);
-    const [loaded, setLoaded] = useState(false);
     const [buttonDisabled, setButtonDisabled] = useState(false);
     const baseLanguage = useBaseLanguage();
     const [editLanguage, setEditLanguage] = useState<Language>(baseLanguage);
@@ -41,6 +40,8 @@ const HowToPlay: React.FC = () => {
     const [showToast, setShowToast] = useState(false);
 
     const location = useLocation();
+    const [loadedLocation, setLoadedLocation] = useState<typeof location | null>(null);
+    const loaded = loadedLocation === location;
 
     const showError = (message: string) => {
         setError(message);
@@ -55,7 +56,6 @@ const HowToPlay: React.FC = () => {
 
     useEffect(() => {
         let active = true;
-        setLoaded(false);
         const loadHowToPlay = async () => {
             const isAuthenticated = await PublicCookiesService.checkToken();
             if (!isAuthenticated) {
@@ -67,7 +67,7 @@ const HowToPlay: React.FC = () => {
             const howToPlay = parseHowToPlay(settings.howToPlay) ?? await defaultHowToPlay();
             if (active) {
                 show(howToPlay);
-                setLoaded(true);
+                setLoadedLocation(location);
             }
         };
 

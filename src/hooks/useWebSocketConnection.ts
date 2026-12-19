@@ -1,30 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 import { useWebSocket } from '../components/WebSocketContext';
 import { reloadDelay } from '../util/service/websockets/reloadDelay';
 
 export const useWebSocketConnection = (topic: string, onMessageReceived: () => void) => {
     const wsService = useWebSocket();
-    const [isConnected, setIsConnected] = useState<boolean>(wsService.isConnected());
 
-    const callbackRef = useRef(onMessageReceived);
-    useEffect(() => {
-        callbackRef.current = onMessageReceived;
-    });
+    const subscribeToConnection = useCallback((onChange: () => void) => wsService.addConnectionListener(onChange), [wsService]);
+    const isConnected = useSyncExternalStore(subscribeToConnection, () => wsService.isConnected());
+
+    const reload = useEffectEvent(onMessageReceived);
 
     useEffect(() => {
-        const pendingReloads = new Set<ReturnType<typeof setTimeout>>();
+        let timer: ReturnType<typeof setTimeout> | undefined;
         const reloadSoon = () => {
-            const timer = setTimeout(() => {
-                pendingReloads.delete(timer);
-                callbackRef.current();
+            if (timer !== undefined) {
+                return;
+            }
+            timer = setTimeout(() => {
+                timer = undefined;
+                reload();
             }, reloadDelay());
-            pendingReloads.add(timer);
         };
 
-        setIsConnected(wsService.isConnected());
         const unsubscribe = wsService.subscribe(topic, reloadSoon);
-        const removeConnectionListener = wsService.addConnectionListener((connected, reconnected) => {
-            setIsConnected(connected);
+        const removeConnectionListener = wsService.addConnectionListener((_connected, reconnected) => {
             if (reconnected) {
                 reloadSoon();
             }
@@ -33,7 +32,7 @@ export const useWebSocketConnection = (topic: string, onMessageReceived: () => v
         return () => {
             unsubscribe();
             removeConnectionListener();
-            pendingReloads.forEach(clearTimeout);
+            clearTimeout(timer);
         };
     }, [wsService, topic]);
 

@@ -46,7 +46,7 @@ const Login: React.FC = () => {
             setError(error.message);
             setShowToast(true);
         });
-    }, [location]);
+    }, [location, navigate]);
 
 
     return (

@@ -77,7 +77,7 @@ const LoginTeam: React.FC<LoginProps> = (props: LoginProps) => {
         });
 
         getAllTeams();
-    }, [location]);
+    }, [location, navigate]);
 
     return (
         <IonPage>

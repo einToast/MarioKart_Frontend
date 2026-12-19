@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { BreakReturnDTO, RoundReturnDTO, TeamReturnDTO } from '../util/api/config/dto';
 import { RoundOrBreak, UseRoundDataReturn } from '../util/api/config/interfaces';
@@ -73,8 +73,12 @@ export const useRoundData = (): UseRoundDataReturn => {
         return formattedRound;
     };
 
-    useEffect(() => {
+    const loadRounds = useEffectEvent(() => {
         void refreshRounds();
+    });
+
+    useEffect(() => {
+        loadRounds();
     }, []);
 
     return {

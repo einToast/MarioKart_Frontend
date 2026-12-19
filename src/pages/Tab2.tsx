@@ -9,6 +9,7 @@ import Toast from '../components/Toast';
 import { TeamReturnDTO } from "../util/api/config/dto";
 import { ShowTab2Props, User } from '../util/api/config/interfaces';
 import { PublicCookiesService, PublicRegistrationService, PublicScheduleService, PublicSettingsService } from "../util/service";
+import { useUpdateShowTab2 } from '../hooks/useUpdateShowTab2';
 import { useTranslation } from 'react-i18next';
 
 const Tab2: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
@@ -18,11 +19,12 @@ const Tab2: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
     const [maxNumberOfGames, setMaxNumberOfGames] = useState<number>(0);
     const [finalScheduleCreated, setFinalScheduleCreated] = useState<boolean>(false);
 
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
 
-    const [loading, setLoading] = useState<boolean>(true);
+    const [refreshing, setRefreshing] = useState<boolean>(false);
+    const loading = refreshing || (teams.length === 0 && !error);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -37,60 +39,49 @@ const Tab2: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                 setTeams(teams);
                 setFinalScheduleCreated(finalSchedule);
                 setMaxNumberOfGames(maxGames);
+                setRefreshing(false);
             })
             .catch(error => {
                 setError(error.message);
                 setShowToast(true);
+                setRefreshing(false);
             });
     }
 
-    const updateShowTab2 = () => {
-        PublicScheduleService.isRankingShown().then(props.setShowTab2).catch(error => {
-            console.error("Error fetching schedule data:", error);
-        });
-    }
+    const updateShowTab2 = useUpdateShowTab2(props.setShowTab2);
 
     const handleRefresh = async (event: CustomEvent) => {
-        setLoading(true);
+        setRefreshing(true);
 
         getRanking();
         updateShowTab2();
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        setLoading(false);
+        setRefreshing(false);
         event.detail.complete();
     };
-
-    useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-    }, []);
 
     useEffect(() => {
 
         getRanking();
         updateShowTab2();
 
-    }, [location]);
+    }, [location, updateShowTab2]);
 
-    useEffect(() => {
-        if (!props.showTab2) {
-            changeLocation();
-        }
-    }, [props.showTab2]);
-
-    const changeLocation = () => {
+    const [checkedShowTab2, setCheckedShowTab2] = useState<boolean | null>(null);
+    if (checkedShowTab2 !== props.showTab2) {
+        setCheckedShowTab2(props.showTab2);
         if (!props.showTab2) {
             setError(t('ranking.unavailable'));
             setShowToast(true);
-            navigate('/tab1');
         }
     }
 
     useEffect(() => {
-        if (teams.length > 0 || error) {
-            setLoading(false);
+        if (!props.showTab2) {
+            navigate('/tab1');
         }
-    }, [teams, error]);
+    }, [props.showTab2, navigate]);
 
     return (
         <IonPage>

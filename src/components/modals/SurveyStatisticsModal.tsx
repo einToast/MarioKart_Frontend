@@ -16,21 +16,19 @@ const SurveyStatisticsModal: React.FC<{ showModal: boolean, closeModal: (survey:
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
 
-    const getAnswersToQuestion = () => {
-        const questionAnswers = AdminSurveyService.getStatisticsOfQuestion(question.id);
-
-        questionAnswers.then((response) => {
-            setAnswersCount(response);
-        }).catch((error) => {
-            setError(error.message);
-            setShowToast(true);
-        });
-    }
+    const questionId = question.id;
 
     useEffect(() => {
-        if (showModal) getAnswersToQuestion();
-
-    }, [showModal]);
+        if (!showModal) {
+            return;
+        }
+        AdminSurveyService.getStatisticsOfQuestion(questionId)
+            .then(setAnswersCount)
+            .catch((error) => {
+                setError(error.message);
+                setShowToast(true);
+            });
+    }, [showModal, questionId]);
 
     return (
         <IonModal isOpen={showModal} onDidDismiss={() => closeModal({ surveyResults: false })}>

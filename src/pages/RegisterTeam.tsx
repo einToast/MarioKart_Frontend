@@ -98,7 +98,7 @@ const RegisterTeam: React.FC<LoginProps> = (props: LoginProps) => {
                 setError(error.message);
                 setShowToast(true);
             });
-    }, [location]);
+    }, [location, navigate]);
 
     return (
         <IonPage>

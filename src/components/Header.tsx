@@ -12,7 +12,7 @@ import { RouteIcon } from './RouteIcon';
 const Header: React.FC = () => {
     const { t } = useTranslation();
     const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const toggleDropdown = () => {
@@ -25,10 +25,6 @@ const Header: React.FC = () => {
     };
 
     useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-    }, []);
-
-    useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setDropdownOpen(false);
@@ -39,7 +35,7 @@ const Header: React.FC = () => {
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [dropdownRef]);
+    }, []);
 
     return (
         <IonHeader>
