@@ -1,7 +1,7 @@
 import globals from "globals";
 import pluginJs from "@eslint/js";
 import tseslint from "typescript-eslint";
-import pluginReact from "eslint-plugin-react";
+import eslintReact from "@eslint-react/eslint-plugin";
 
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -19,17 +19,15 @@ export default [
   // END_MODIFICATION
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
-  pluginReact.configs.flat.recommended,
   {
-    settings: {
-      react: { version: "detect" },
-    },
+    files: ["**/*.{ts,tsx}"],
+    ...eslintReact.configs["recommended-typescript"],
+  },
+  {
     rules: {
       // "no-console": "off",
       // "no-unused-vars": "off",
       // "no-undef": "off",
-      "react/react-in-jsx-scope": "off",
-      "react/prop-types": "off",
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { "varsIgnorePattern": "^_", "argsIgnorePattern": "^_" }

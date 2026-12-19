@@ -34,7 +34,7 @@ const FloorPlanEditor: React.FC<{ plan: FloorPlan, switches: SwitchDTO[], langua
     const { t } = useTranslation();
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const svgRef = useRef<SVGSVGElement>(null);
-    const drag = useRef<Drag | null>(null);
+    const dragRef = useRef<Drag | null>(null);
 
     const selected = plan.elements.find(element => element.id === selectedId) ?? null;
 
@@ -55,24 +55,24 @@ const FloorPlanEditor: React.FC<{ plan: FloorPlan, switches: SwitchDTO[], langua
         if (!position) {
             return;
         }
-        drag.current = { id: element.id, offsetX: position.x - element.x, offsetY: position.y - element.y };
+        dragRef.current = { id: element.id, offsetX: position.x - element.x, offsetY: position.y - element.y };
         svgRef.current?.setPointerCapture?.(event.pointerId);
     };
 
     const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
         const position = toPlanCoordinates(event);
-        if (!drag.current || !position) {
+        if (!dragRef.current || !position) {
             return;
         }
-        onChange(updateElement(plan, drag.current.id, {
-            x: Math.round(position.x - drag.current.offsetX),
-            y: Math.round(position.y - drag.current.offsetY),
+        onChange(updateElement(plan, dragRef.current.id, {
+            x: Math.round(position.x - dragRef.current.offsetX),
+            y: Math.round(position.y - dragRef.current.offsetY),
         }));
     };
 
     const handlePointerUp = (event: React.PointerEvent<SVGSVGElement>) => {
-        if (drag.current) {
-            drag.current = null;
+        if (dragRef.current) {
+            dragRef.current = null;
             svgRef.current?.releasePointerCapture?.(event.pointerId);
         }
     };

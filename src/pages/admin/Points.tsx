@@ -29,13 +29,13 @@ const Points: React.FC = () => {
     const ocrProvider = selectedOcrProvider || (ocrProviders.includes(standardOcrProvider) ? standardOcrProvider : ocrProviders[0] ?? '');
 
     const location = useLocation();
-    const latestRoundRequest = useRef<{ id: number } | null>(null);
+    const latestRoundRequestRef = useRef<{ id: number } | null>(null);
 
     const getSelectedRound = (id: number) => {
         const request = { id };
-        latestRoundRequest.current = request;
+        latestRoundRequestRef.current = request;
         AdminScheduleService.getRoundById(id).then((round) => {
-            if (latestRoundRequest.current !== request) {
+            if (latestRoundRequestRef.current !== request) {
                 return;
             }
             round.games ??= [];
@@ -127,10 +127,10 @@ const Points: React.FC = () => {
             setIsError(true);
             setShowToast(true);
         });
-    }, [location]);
+    }, [location, t]);
 
     const selectRound = (id: number) => {
-        if (id !== latestRoundRequest.current?.id) {
+        if (id !== latestRoundRequestRef.current?.id) {
             getSelectedRound(id);
         }
     };

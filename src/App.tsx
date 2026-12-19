@@ -41,7 +41,10 @@ setupIonicReact();
 
 const App: React.FC = () => {
     const { t } = useTranslation();
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [currentUser, setCurrentUser] = useState<User | null>(() => {
+        const user = PublicCookiesService.getUser();
+        return user?.teamId ? user : null;
+    });
     const [showTab2, setShowTab2] = useState<boolean>(true);
 
     const showTab2Props: ShowTab2Props = {
@@ -50,11 +53,6 @@ const App: React.FC = () => {
     };
 
     useEffect(() => {
-        const user = PublicCookiesService.getUser();
-        if (user?.teamId) {
-            setCurrentUser(user);
-        }
-
         PublicScheduleService.getOverview().then(overview => {
             setShowTab2(PublicScheduleService.isTab2Shown(overview));
         }).catch(error => {

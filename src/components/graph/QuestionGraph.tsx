@@ -33,7 +33,7 @@ const QuestionGraph: React.FC<QuestionGraphProps> = ({ question, answers }) => {
             borderRadius: 10,
             borderSkipped: false,
         }],
-    }), [answerData]);
+    }), [answerData, t]);
 
     const drawCounts = React.useCallback((chart: ChartJS<"bar">, ctx: CanvasRenderingContext2D) => {
         const meta = chart.getDatasetMeta(0);

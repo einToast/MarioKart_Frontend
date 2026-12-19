@@ -1,6 +1,6 @@
 import { IonButton, IonCheckbox, IonContent, IonIcon, IonModal } from '@ionic/react';
 import { arrowForwardOutline } from "ionicons/icons";
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import "../../pages/RegisterTeam.css";
 import "../../pages/admin/SurveyAdmin.css";
 import { OcrConfigModalResult } from "../../util/api/config/interfaces";
@@ -16,7 +16,7 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
 
     const [providers, setProviders] = useState<string[] | null>(null);
     const [provider, setProvider] = useState<string>('');
-    const shownProvider = useRef<string>('');
+    const shownProviderRef = useRef<string>('');
     const [configLoaded, setConfigLoaded] = useState<boolean>(false);
     const [models, setModels] = useState<string[]>([]);
     const [model, setModel] = useState<string>('');
@@ -27,11 +27,11 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
     const [showToast, setShowToast] = useState<boolean>(false);
     const [isError, setIsError] = useState<boolean>(true);
 
-    const showError = (message: string) => {
+    const showError = useCallback((message: string) => {
         setError(message);
         setIsError(true);
         setShowToast(true);
-    };
+    }, []);
 
     const handleSetStandardProvider = () => {
         AdminSettingsService.updateOcrProvider(provider)
@@ -44,12 +44,12 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
             .catch(error => showError(error.message));
     };
 
-    const selectProvider = (providerName: string) => {
-        shownProvider.current = providerName;
+    const selectProvider = useCallback((providerName: string) => {
+        shownProviderRef.current = providerName;
         setProvider(providerName);
         setModels([]);
         setConfigLoaded(false);
-        const isShown = () => shownProvider.current === providerName;
+        const isShown = () => shownProviderRef.current === providerName;
         AdminOcrService.getProviderConfig(providerName)
             .then(config => {
                 if (isShown()) {
@@ -75,7 +75,16 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
                     showError(error.message);
                 }
             });
-    };
+    }, [showError]);
+
+    const [shownModal, setShownModal] = useState(false);
+    if (shownModal !== showModal) {
+        setShownModal(showModal);
+        if (showModal) {
+            setProviders(null);
+            setConfigLoaded(false);
+        }
+    }
 
     const handleChange = () => {
         Promise.all([
@@ -91,8 +100,6 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
             return;
         }
         let active = true;
-        setProviders(null);
-        setConfigLoaded(false);
         Promise.all([AdminOcrService.getAvailableProviders(), PublicSettingsService.getSettings()])
             .then(([available, settings]) => {
                 if (!active) {
@@ -113,9 +120,9 @@ const OcrConfigModal: React.FC<{ showModal: boolean, closeModal: (result: OcrCon
             });
         return () => {
             active = false;
-            shownProvider.current = '';
+            shownProviderRef.current = '';
         };
-    }, [showModal]);
+    }, [showModal, selectProvider, showError]);
 
     // The configured values stay selectable when the provider does not list them
     const modelOptions = models.includes(model) ? models : [model, ...models];

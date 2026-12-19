@@ -44,11 +44,6 @@ const BreakChangeModal: React.FC<{ showModal: boolean, closeModal: (team: BreakM
             });
     };
 
-    const enterBreak = () => {
-        setBreakDuration(differenceInMinutes(new Date(aBreak.endTime), new Date(aBreak.startTime)));
-        setBreakEnded(aBreak.breakEnded);
-        setBeforeRound(aBreak.round?.id || -1);
-    };
 
     const getRounds = () => {
         AdminScheduleService.getRounds()
@@ -62,8 +57,15 @@ const BreakChangeModal: React.FC<{ showModal: boolean, closeModal: (team: BreakM
     }
 
 
+    const [shownModal, setShownModal] = useState<boolean | null>(null);
+    if (shownModal !== showModal) {
+        setShownModal(showModal);
+        setBreakDuration(differenceInMinutes(new Date(aBreak.endTime), new Date(aBreak.startTime)));
+        setBreakEnded(aBreak.breakEnded);
+        setBeforeRound(aBreak.round?.id || -1);
+    }
+
     useEffect(() => {
-        enterBreak()
         if (showModal) getRounds();
     }, [showModal]);
 

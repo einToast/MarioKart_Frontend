@@ -39,20 +39,20 @@ export const describeEndpoint = (name: string, spec: EndpointSpec): void => {
             it.each(mapped)('translates HTTP %s into "%s"', async (status, message) => {
                 backend.fail(spec.method, spec.url, Number(status));
 
-                await expect(spec.call()).rejects.toThrow(new Error(message));
+                await expect(spec.call()).rejects.toMatchObject({ name: 'ApiError', message, status: Number(status) });
             });
         }
 
         it(`falls back to "${spec.fallback}" for other HTTP errors`, async () => {
             backend.fail(spec.method, spec.url, UNMAPPED_STATUS);
 
-            await expect(spec.call()).rejects.toThrow(new Error(spec.fallback));
+            await expect(spec.call()).rejects.toMatchObject({ name: 'ApiError', message: spec.fallback, status: UNMAPPED_STATUS });
         });
 
         it(`falls back to "${spec.fallback}" when the server is unreachable`, async () => {
             backend.networkError(spec.method, spec.url);
 
-            await expect(spec.call()).rejects.toThrow(new Error(spec.fallback));
+            await expect(spec.call()).rejects.toMatchObject({ name: 'ApiError', message: spec.fallback, status: undefined });
         });
 
         it('rethrows errors that do not come from axios', async () => {

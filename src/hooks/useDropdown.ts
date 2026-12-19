@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 const TYPEAHEAD_RESET_MS = 500;
 
@@ -6,15 +6,15 @@ export const useDropdown = (labels: string[], selectedIndex: number) => {
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
-    const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const optionsRef = useRef<(HTMLButtonElement | null)[]>([]);
     const labelsRef = useRef(labels);
-    const search = useRef({ text: '', time: 0 });
+    const searchRef = useRef({ text: '', time: 0 });
     labelsRef.current = labels;
 
     const focusOption = (index: number) => {
         const count = labelsRef.current.length;
         if (count > 0) {
-            optionRefs.current[(index + count) % count]?.focus();
+            optionsRef.current[(index + count) % count]?.focus();
         }
     };
 
@@ -23,33 +23,34 @@ export const useDropdown = (labels: string[], selectedIndex: number) => {
         toggleRef.current?.focus();
     };
 
-    const typeahead = (key: string, focused: number) => {
-        const now = Date.now();
-        const text = (now - search.current.time > TYPEAHEAD_RESET_MS ? '' : search.current.text) + key.toLowerCase();
-        search.current = { text, time: now };
-        const items = labelsRef.current;
-        const start = text.length === 1 ? focused + 1 : Math.max(focused, 0);
-        for (let offset = 0; offset < items.length; offset++) {
-            const index = (start + offset) % items.length;
-            if (items[index].toLowerCase().startsWith(text)) {
-                focusOption(index);
-                return;
-            }
-        }
-    };
+    const focusSelected = useEffectEvent(() => focusOption(Math.max(selectedIndex, 0)));
 
     useEffect(() => {
         if (!open) {
             return;
         }
-        focusOption(Math.max(selectedIndex, 0));
+        focusSelected();
+        const typeahead = (key: string, focused: number) => {
+            const now = Date.now();
+            const text = (now - searchRef.current.time > TYPEAHEAD_RESET_MS ? '' : searchRef.current.text) + key.toLowerCase();
+            searchRef.current = { text, time: now };
+            const items = labelsRef.current;
+            const start = text.length === 1 ? focused + 1 : Math.max(focused, 0);
+            for (let offset = 0; offset < items.length; offset++) {
+                const index = (start + offset) % items.length;
+                if (items[index].toLowerCase().startsWith(text)) {
+                    focusOption(index);
+                    return;
+                }
+            }
+        };
         const handleClickOutside = (event: MouseEvent) => {
             if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
                 setOpen(false);
             }
         };
         const handleKeyDown = (event: KeyboardEvent) => {
-            const focused = optionRefs.current.indexOf(document.activeElement as HTMLButtonElement);
+            const focused = optionsRef.current.indexOf(document.activeElement as HTMLButtonElement);
             switch (event.key) {
                 case 'Escape':
                     event.preventDefault();
@@ -96,7 +97,7 @@ export const useDropdown = (labels: string[], selectedIndex: number) => {
     };
 
     const optionRef = (index: number) => (element: HTMLButtonElement | null) => {
-        optionRefs.current[index] = element;
+        optionsRef.current[index] = element;
     };
 
     return {

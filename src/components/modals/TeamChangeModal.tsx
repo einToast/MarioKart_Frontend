@@ -53,9 +53,14 @@ const TeamChangeModal: React.FC<{ showModal: boolean, closeModal: (team: TeamMod
         });
     };
 
-    useEffect(() => {
+    const [shownModal, setShownModal] = useState<boolean | null>(null);
+    if (shownModal !== showModal) {
+        setShownModal(showModal);
         setTeamName(team.teamName);
         setCharacter(team.character.characterName || '');
+    }
+
+    useEffect(() => {
         if (showModal) getCharacterNames();
     }, [showModal]);
 

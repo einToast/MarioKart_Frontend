@@ -1,7 +1,6 @@
-import axios from 'axios';
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { toApiError } from "../../config/apiError";
 import { BreakInputDTO, BreakReturnDTO, GameInputFullDTO, GameReturnDTO, PointsInputDTO, PointsReturnDTO, RoundInputDTO, RoundInputFullDTO, RoundReturnDTO } from '../../config/dto';
-import i18n from "../../../../i18n";
 
 const BASE_URL = ApiPath.createPath('ADMIN', 'SCHEDULE');
 
@@ -10,20 +9,13 @@ export const updateRoundPlayed = async (roundId: number, round: RoundInputDTO): 
         const response = await apiClient.put<RoundReturnDTO>(`${BASE_URL}/rounds/${roundId}`, round);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 409) {
-                throw new Error(i18n.t('errors.breakNotEnded'));
-            } else if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.roundNotFound'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 500) {
-                throw new Error(i18n.t('errors.notificationNotSent'));
-            } else {
-                throw new Error(i18n.t('errors.roundNotUpdated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            409: 'errors.breakNotEnded',
+            404: 'errors.roundNotFound',
+            401: 'errors.unauthorized',
+            500: 'errors.notificationNotSent',
+            default: 'errors.roundNotUpdated',
+        });
     }
 };
 
@@ -40,16 +32,11 @@ export const updatePoints = async (
         );
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.entryNotFound'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else {
-                throw new Error(i18n.t('errors.pointsNotUpdated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            404: 'errors.entryNotFound',
+            401: 'errors.unauthorized',
+            default: 'errors.pointsNotUpdated',
+        });
     }
 };
 
@@ -58,18 +45,12 @@ export const updateBreak = async (breakData: BreakInputDTO): Promise<BreakReturn
         const response = await apiClient.put<BreakReturnDTO>(`${BASE_URL}/break`, breakData);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.breakNotFound'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 500) {
-                throw new Error(i18n.t('errors.notificationNotSent'));
-            } else {
-                throw new Error(i18n.t('errors.breakNotUpdated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            404: 'errors.breakNotFound',
+            401: 'errors.unauthorized',
+            500: 'errors.notificationNotSent',
+            default: 'errors.breakNotUpdated',
+        });
     }
 };
 
@@ -78,20 +59,13 @@ export const updateRoundFull = async (roundId: number, round: RoundInputFullDTO)
         const response = await apiClient.put<RoundReturnDTO>(`${BASE_URL}/rounds/${roundId}/full`, round);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 409) {
-                throw new Error(i18n.t('errors.breakNotEnded'));
-            } else if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.roundNotFound'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 500) {
-                throw new Error(i18n.t('errors.notificationNotSent'));
-            } else {
-                throw new Error(i18n.t('errors.roundNotUpdated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            409: 'errors.breakNotEnded',
+            404: 'errors.roundNotFound',
+            401: 'errors.unauthorized',
+            500: 'errors.notificationNotSent',
+            default: 'errors.roundNotUpdated',
+        });
     }
 };
 
@@ -100,15 +74,10 @@ export const updateGame = async (gameId: number, game: GameInputFullDTO): Promis
         const response = await apiClient.put<GameReturnDTO>(`${BASE_URL}/games/${gameId}`, game);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.gameNotFound'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else {
-                throw new Error(i18n.t('errors.gameNotUpdated'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            404: 'errors.gameNotFound',
+            401: 'errors.unauthorized',
+            default: 'errors.gameNotUpdated',
+        });
     }
 };

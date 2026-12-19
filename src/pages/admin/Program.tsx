@@ -32,7 +32,6 @@ import { translatedChange, translatedValue } from "../../i18n/translatable";
 const Program: React.FC = () => {
     const { t } = useTranslation();
     const [rows, setRows] = useState<ProgramRow[]>([]);
-    const [loaded, setLoaded] = useState(false);
     const [buttonDisabled, setButtonDisabled] = useState(false);
     const baseLanguage = useBaseLanguage();
     const [editLanguage, setEditLanguage] = useState<Language>(baseLanguage);
@@ -42,6 +41,8 @@ const Program: React.FC = () => {
     const [showToast, setShowToast] = useState(false);
 
     const location = useLocation();
+    const [loadedLocation, setLoadedLocation] = useState<typeof location | null>(null);
+    const loaded = loadedLocation === location;
 
     const showError = (message: string) => {
         setError(message);
@@ -51,7 +52,6 @@ const Program: React.FC = () => {
 
     useEffect(() => {
         let active = true;
-        setLoaded(false);
         const loadProgram = async () => {
             const isAuthenticated = await PublicCookiesService.checkToken();
             if (!isAuthenticated) {
@@ -62,7 +62,7 @@ const Program: React.FC = () => {
             const settings = await PublicSettingsService.getSettings();
             if (active) {
                 setRows(resolveProgram(settings.program).map(toProgramRow));
-                setLoaded(true);
+                setLoadedLocation(location);
             }
         };
 

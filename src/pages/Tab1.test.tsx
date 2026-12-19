@@ -261,7 +261,7 @@ describe('Tab1 (schedule)', () => {
 
         const complete = pullToRefresh(container);
 
-        await waitFor(() => expect(container.querySelectorAll('ion-skeleton-text').length).toBeGreaterThan(0));
+        expect(container.querySelectorAll('ion-skeleton-text').length).toBeGreaterThan(0);
         expect(screen.queryByRole('button', { name: 'Alle Spiele' })).not.toBeInTheDocument();
         expect(complete).not.toHaveBeenCalled();
 

@@ -1,7 +1,6 @@
-import axios from 'axios';
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { toApiError } from "../../config/apiError";
 import { NotificationSubscriptionEndpointDTO } from '../../config/dto';
-import i18n from "../../../../i18n";
 
 const BASE_URL = ApiPath.createPath('PUBLIC', 'NOTIFICATION');
 
@@ -9,9 +8,6 @@ export const unsubscribe = async (subscription: NotificationSubscriptionEndpoint
     try {
         await apiClient.delete(`${BASE_URL}/subscription`, { data: subscription });
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw new Error(i18n.t('errors.notificationsNotDisabled'));
-        }
-        throw error;
+        throw toApiError(error, { default: 'errors.notificationsNotDisabled' });
     }
 };

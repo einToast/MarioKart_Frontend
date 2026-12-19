@@ -6,7 +6,7 @@ import "../../pages/admin/SurveyAdmin.css";
 import { AdminSettingsService, PublicSettingsService } from '../../util/service';
 import { ChangeType, ChangeAction } from "../../util/api/config/interfaces";
 import Toast from '../Toast';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 const changeAction = (changeType: ChangeType, isTournamentOpen: boolean, isRegistrationOpen: boolean): ChangeAction => {
     switch (changeType) {
@@ -59,13 +59,18 @@ const TournamentModal: React.FC<{ showModal: boolean, closeModal: (changeT?: Cha
 
     const action = changeAction(changeType, isTournamentOpen, isRegistrationOpen);
     const title = t(`admin.change.titles.${action}`, { subject: t(`admin.change.subjects.${changeType}`) });
-    const confirmation = t('admin.change.confirm', { target: t(`admin.change.targets.${changeType}`), action: t(`admin.change.actions.${action}`) });
 
     return (
         <IonModal isOpen={showModal} onDidDismiss={() => closeModal()}>
             <IonContent>
                 <h4>{title}</h4>
-                <p dangerouslySetInnerHTML={{ __html: confirmation }}></p>
+                <p>
+                    <Trans
+                        i18nKey="admin.change.confirm"
+                        values={{ target: t(`admin.change.targets.${changeType}`), action: t(`admin.change.actions.${action}`) }}
+                        components={{ span: <span /> }}
+                    />
+                </p>
                 {(changeType !== ChangeType.TOURNAMENT && changeType !== ChangeType.REGISTRATION) &&
                     <p> {t('common.irreversible')}</p>
                 }

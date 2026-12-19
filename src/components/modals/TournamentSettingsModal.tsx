@@ -25,7 +25,7 @@ const isAtLeast = (value: number | '', min: number): value is number =>
 
 const TournamentSettingsModal: React.FC<{ showModal: boolean, closeModal: (result: TournamentSettingsModalResult) => void }> = ({ showModal, closeModal }) => {
     const { t } = useTranslation();
-    const idPrefix = useId();
+    const baseId = useId();
 
     const [form, setForm] = useState<TournamentSettingsForm>(EMPTY_FORM);
     const [defaultLanguage, setDefaultLanguage] = useState<Language>(DEFAULT_LANGUAGE);
@@ -38,12 +38,19 @@ const TournamentSettingsModal: React.FC<{ showModal: boolean, closeModal: (resul
         setShowToast(true);
     };
 
+    const [shownModal, setShownModal] = useState(false);
+    if (shownModal !== showModal) {
+        setShownModal(showModal);
+        if (showModal) {
+            setLoaded(false);
+        }
+    }
+
     useEffect(() => {
         if (!showModal) {
             return;
         }
         let active = true;
-        setLoaded(false);
         PublicSettingsService.getSettings()
             .then(settings => {
                 if (!active) {
@@ -94,13 +101,13 @@ const TournamentSettingsModal: React.FC<{ showModal: boolean, closeModal: (resul
 
     const numberField = (field: keyof TournamentSettingsForm, min: number, hint?: string) => (
         <div className="borderContainer">
-            <p id={`${idPrefix}${field}`}>{t(`admin.tournamentSettings.${field}`)}</p>
+            <p id={`${baseId}${field}`}>{t(`admin.tournamentSettings.${field}`)}</p>
             <input
                 type="number"
                 min={min}
                 value={form[field]}
                 onChange={(e) => handleChange(field, e.target.value)}
-                aria-labelledby={`${idPrefix}${field}`}
+                aria-labelledby={`${baseId}${field}`}
             />
             {hint && <p className="fieldHint">{hint}</p>}
         </div>
@@ -116,12 +123,12 @@ const TournamentSettingsModal: React.FC<{ showModal: boolean, closeModal: (resul
                 }}>
                     <div className="borderContainer">
                         <div className="languageField">
-                            <p id={`${idPrefix}defaultLanguage`}>{t('admin.tournamentSettings.defaultLanguage')}</p>
+                            <p id={`${baseId}defaultLanguage`}>{t('admin.tournamentSettings.defaultLanguage')}</p>
                             <LanguageDropdown
                                 value={defaultLanguage}
                                 onChange={setDefaultLanguage}
                                 label={t('admin.tournamentSettings.defaultLanguage')}
-                                labelId={`${idPrefix}defaultLanguage`}
+                                labelId={`${baseId}defaultLanguage`}
                             />
                         </div>
                         <p className="fieldHint">{t('admin.tournamentSettings.defaultLanguageHint')}</p>

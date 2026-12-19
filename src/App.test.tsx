@@ -17,6 +17,12 @@ const path = () => window.location.pathname;
 const tabs = (container: HTMLElement) => Array.from(container.querySelectorAll('ion-tab-button')).map(tab => tab.getAttribute('tab'));
 
 describe('App', () => {
+    beforeAll(() => Promise.all([
+        import('./pages/admin/AdminRouter'),
+        import('./pages/admin/Login'),
+        import('./pages/Tab2'),
+    ]), 30000);
+
     beforeEach(() => {
         stubDefaultBackend();
         backend
@@ -168,8 +174,7 @@ describe('App', () => {
         it('opens the dashboard for an admin with a session', async () => {
             renderAppAt('/admin');
 
-            // The first admin route also has to load the lazily imported admin bundle
-            expect(await screen.findByRole('heading', { name: 'Dashboard' }, { timeout: 5000 })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
             expect(path()).toBe('/admin/dashboard');
         });
 

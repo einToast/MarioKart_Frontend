@@ -7,6 +7,15 @@ import { drawScore } from "./drawScore";
 import './RankingGraph.css';
 import './registerBarChart';
 
+const shuffleArray = (array: number[]) => {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+};
+
 const FinalGraph: React.FC<TeamGraphProps> = ({ teams }) => {
     const chartRef = useRef<ChartJS<"bar">>(null);
     const [loadedImages, setLoadedImages] = useState<HTMLImageElement[]>([]);
@@ -14,15 +23,6 @@ const FinalGraph: React.FC<TeamGraphProps> = ({ teams }) => {
     const [revealedColors, setRevealedColors] = useState<string[]>([]);
     const [step, setStep] = useState(0);
     const [displayOrder, setDisplayOrder] = useState<number[]>([]);
-
-    const shuffleArray = React.useCallback((array: number[]) => {
-        const newArray = [...array];
-        for (let i = newArray.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-        }
-        return newArray;
-    }, []);
 
     const sortedTeamsData = React.useMemo(() => {
         const sorted = [...teams].sort((a, b) => b.finalPoints - a.finalPoints);
@@ -61,14 +61,14 @@ const FinalGraph: React.FC<TeamGraphProps> = ({ teams }) => {
         };
     }, [teams]);
 
-    useEffect(() => {
-        const indices = Array.from({ length: sortedTeamsData.teams.length }, (_, i) => i);
-        const shuffledIndices = shuffleArray(indices);
-        setDisplayOrder(shuffledIndices);
+    const [shownTeamsData, setShownTeamsData] = useState<typeof sortedTeamsData | null>(null);
+    if (shownTeamsData !== sortedTeamsData) {
+        setShownTeamsData(sortedTeamsData);
+        setDisplayOrder(shuffleArray(Array.from({ length: sortedTeamsData.teams.length }, (_, i) => i)));
         setData(sortedTeamsData.initialData);
         setRevealedColors(new Array(sortedTeamsData.teams.length).fill('#6351F9'));
         setStep(0);
-    }, [sortedTeamsData, shuffleArray]);
+    }
 
     useEffect(() => {
         Promise.all(sortedTeamsData.icons.map(loadImage))

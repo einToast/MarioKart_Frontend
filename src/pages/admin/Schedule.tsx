@@ -40,7 +40,7 @@ const Schedule: React.FC = () => {
     const [teamsPerGame, setTeamsPerGame] = useState<number | ''>(4);
     const [teamsPerField, setTeamsPerField] = useState<(number | '')[]>([]);
     const [roundCount, setRoundCount] = useState<number | ''>(8);
-    const switchCountEdited = useRef(false);
+    const switchCountEditedRef = useRef(false);
     const [breakRound, setBreakRound] = useState<number | ''>(DEFAULT_BREAK_ROUND);
     const [breakMinutes, setBreakMinutes] = useState<number | ''>(DEFAULT_BREAK_MINUTES);
 
@@ -69,7 +69,7 @@ const Schedule: React.FC = () => {
 
             getTeams();
             const switches = await PublicSettingsService.getSwitches();
-            if (switches.length > 0 && !switchCountEdited.current) {
+            if (switches.length > 0 && !switchCountEditedRef.current) {
                 setSwitchCount(Math.min(switches.length, MAX_SWITCH_COUNT));
             }
         };
@@ -158,7 +158,7 @@ const Schedule: React.FC = () => {
         const selectedVersion = Number.parseInt(event.target.value);
         setVersion(selectedVersion);
         if (selectedVersion === LEGACY_VERSION) {
-            switchCountEdited.current = true;
+            switchCountEditedRef.current = true;
             setSwitchCount(DEFAULT_SWITCH_COUNT);
             setTeamsPerGame(4);
             setTeamsPerField([]);
@@ -222,7 +222,7 @@ const Schedule: React.FC = () => {
                                 max={MAX_SWITCH_COUNT}
                                 value={switchCount}
                                 onChange={(e) => {
-                                    switchCountEdited.current = true;
+                                    switchCountEditedRef.current = true;
                                     setSwitchCount(e.target.value === '' ? '' : Number(e.target.value));
                                 }}
                                 disabled={version === LEGACY_VERSION}

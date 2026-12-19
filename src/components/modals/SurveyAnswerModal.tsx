@@ -1,6 +1,6 @@
 import { IonButton, IonContent, IonIcon, IonModal } from '@ionic/react';
 import { arrowForwardOutline } from "ionicons/icons";
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import "../../pages/admin/SurveyAdmin.css";
 import { AnswerReturnDTO, QuestionReturnDTO, TeamReturnDTO, QuestionType } from "../../util/api/config/dto";
 import { SurveyModalResult } from "../../util/api/config/interfaces";
@@ -18,11 +18,13 @@ const SurveyAnswerModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
 
-    const getAnswersToQuestion = () => {
-        if (question.questionType === QuestionType.FREE_TEXT || question.questionType === QuestionType.TEAM_ONE_FREE_TEXT) {
+    const { id: questionId, questionType } = question;
+
+    const getAnswersToQuestion = useCallback(() => {
+        if (questionType === QuestionType.FREE_TEXT || questionType === QuestionType.TEAM_ONE_FREE_TEXT) {
             Promise.all([
-                AdminSurveyService.getAnswersOfQuestion(question.id),
-                AdminSurveyService.getNumberOfAnswers(question.id)
+                AdminSurveyService.getAnswersOfQuestion(questionId),
+                AdminSurveyService.getNumberOfAnswers(questionId)
             ])
                 .then(([answers, total]) => {
                     setAnswers(answers);
@@ -34,8 +36,8 @@ const SurveyAnswerModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
                 });
         } else {
             Promise.all([
-                AdminSurveyService.getStatisticsOfQuestion(question.id),
-                AdminSurveyService.getNumberOfAnswers(question.id)
+                AdminSurveyService.getStatisticsOfQuestion(questionId),
+                AdminSurveyService.getNumberOfAnswers(questionId)
             ])
                 .then(([statistics, total]) => {
                     setAnswersCount(statistics);
@@ -46,7 +48,7 @@ const SurveyAnswerModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
                     setShowToast(true);
                 });
         }
-    };
+    }, [questionId, questionType]);
 
     const getAllTeams = () => {
         PublicRegistrationService.getTeams()
@@ -81,7 +83,7 @@ const SurveyAnswerModal: React.FC<{ showModal: boolean, closeModal: (survey: Sur
         if (question.questionType === QuestionType.TEAM_ONE_FREE_TEXT) {
             getAllTeams();
         }
-    }, [showModal, question.questionType]);
+    }, [showModal, question.questionType, getAnswersToQuestion]);
 
     return (
         <IonModal isOpen={showModal} onDidDismiss={() => closeModal({ surveyResults: false })}>

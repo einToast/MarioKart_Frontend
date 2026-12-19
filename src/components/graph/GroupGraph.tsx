@@ -54,11 +54,13 @@ const GroupGraph: React.FC<TeamGraphProps> = ({ teams }) => {
         };
     }, [teams]);
 
-    useEffect(() => {
+    const [shownTeamsData, setShownTeamsData] = useState<typeof sortedTeamsData | null>(null);
+    if (shownTeamsData !== sortedTeamsData) {
+        setShownTeamsData(sortedTeamsData);
         setRevealedIcons(new Array(sortedTeamsData.teams.length).fill('/media/missingno.webp'));
         setRevealedLabels(new Array(sortedTeamsData.teams.length).fill('').map((_, i) => t('ranking.place', { count: i + 1, ordinal: true })));
         setStep(0);
-    }, [sortedTeamsData]);
+    }
 
     useEffect(() => {
         Promise.all([...sortedTeamsData.icons, '/media/missingno.webp'].map(loadImage))

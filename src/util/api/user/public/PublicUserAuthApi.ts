@@ -1,7 +1,6 @@
-import axios from 'axios';
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { toApiError } from "../../config/apiError";
 import { AuthenticationRequestDTO, AuthenticationResponseDTO } from '../../config/dto';
-import i18n from "../../../../i18n";
 
 const BASE_URL = ApiPath.createPath('PUBLIC', 'USER');
 
@@ -10,14 +9,10 @@ export const login = async (request: AuthenticationRequestDTO): Promise<Authenti
         const response = await apiClient.post<AuthenticationResponseDTO>(`${BASE_URL}/login`, request);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.wrongCredentials'));
-            } else {
-                throw new Error(i18n.t('errors.loginFailed'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            401: 'errors.wrongCredentials',
+            default: 'errors.loginFailed',
+        });
     }
 };
 
@@ -25,10 +20,7 @@ export const logout = async (): Promise<void> => {
     try {
         await apiClient.post<void>(`${BASE_URL}/logout`);
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            throw new Error(i18n.t('errors.logoutFailed'));
-        }
-        throw error;
+        throw toApiError(error, { default: 'errors.logoutFailed' });
     }
 };
 
@@ -37,9 +29,6 @@ export const check = async (): Promise<AuthenticationResponseDTO> => {
         const response = await apiClient.get<AuthenticationResponseDTO>(`${BASE_URL}/login/check`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-            throw new Error(i18n.t('errors.loginExpired'));
-        }
-        throw error;
+        throw toApiError(error, { 401: 'errors.loginExpired' });
     }
 };

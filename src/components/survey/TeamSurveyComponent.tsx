@@ -1,6 +1,5 @@
 import { IonAccordion, IonButton, IonIcon, IonItem, } from "@ionic/react";
-import { checkmarkCircleOutline, megaphoneOutline, statsChartOutline } from "ionicons/icons";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "../../pages/admin/Points.css";
 import { QuestionReturnDTO } from "../../util/api/config/dto";
 import { User } from "../../util/api/config/interfaces";
@@ -8,37 +7,30 @@ import { PublicCookiesService, PublicSurveyService } from "../../util/service";
 import Toast from '../Toast';
 import { useTranslation } from 'react-i18next';
 import { useLocalize } from '../../hooks/useLocalize';
+import { voteIndicator } from './voteIndicator';
 
 const TeamSurveyComponent: React.FC<{ teamQuestion: QuestionReturnDTO, toggleAccordion: () => void }> = ({ teamQuestion, toggleAccordion }) => {
     const { t } = useTranslation();
     const localize = useLocalize();
     const display = localize(teamQuestion);
+    const { active, id: questionId } = teamQuestion;
     const [vote, setVote] = useState<number>(-1);
-    const [votedId, setVotedId] = useState<number>(-1);
     const [results, setResults] = useState<number[]>([0, 0, 0, 0]);
 
-    const [user, setUser] = useState<User | null>(PublicCookiesService.getUser());
+    const [user] = useState<User | null>(() => PublicCookiesService.getUser());
     const [error, setError] = useState<string>('');
     const [showToast, setShowToast] = useState<boolean>(false);
-    const [indicator, setIndicator] = useState<string>('');
 
-    const getVote = () => {
-        const voted = PublicSurveyService.getAnswerCookie(teamQuestion.questionText + teamQuestion.id);
-
-        if (voted !== -1) {
-            setVotedId(Number.parseInt(voted.answerId));
-            handleVoteStatus(voted.answerId);
-        } else {
-            handleVoteStatus(-1);
-        }
-
-    }
+    const answerCookieKey = teamQuestion.questionText + teamQuestion.id;
+    const [answer, setAnswer] = useState(() => PublicSurveyService.getAnswerCookie(answerCookieKey));
+    const votedId = answer === -1 ? -1 : Number.parseInt(answer.answerId);
+    const indicator = voteIndicator(teamQuestion.active, answer);
 
     const handleSaveVote = () => {
         PublicSurveyService.submitAnswer(teamQuestion, vote, user?.teamId || -1)
             .then(savedVote => {
                 if (savedVote) {
-                    getVote();
+                    setAnswer(PublicSurveyService.getAnswerCookie(answerCookieKey));
                     toggleAccordion();
                 } else {
                     setError(t('survey.voteNotSaved'));
@@ -51,35 +43,20 @@ const TeamSurveyComponent: React.FC<{ teamQuestion: QuestionReturnDTO, toggleAcc
             });
     };
 
-    const handleVoteStatus = (vote: string | number) => {
-        if (!teamQuestion.active) {
-            setIndicator(statsChartOutline)
-        } else if (vote === undefined || vote === -1) {
-            setIndicator(megaphoneOutline)
-        } else {
-            setIndicator(checkmarkCircleOutline)
-        }
-    }
-
-    const showResults = () => {
-        if (!teamQuestion.active) {
-            PublicSurveyService.getStatisticsOfQuestion(teamQuestion.id)
+    const showResults = useCallback(() => {
+        if (!active) {
+            PublicSurveyService.getStatisticsOfQuestion(questionId)
                 .then(setResults)
                 .catch(error => {
                     setError(error.message);
                     setShowToast(true);
                 });
         }
-    }
+    }, [active, questionId]);
 
     useEffect(() => {
-        setUser(PublicCookiesService.getUser());
-
-        getVote();
-        if (!teamQuestion.active) {
-            showResults();
-        }
-    }, [teamQuestion.active]);
+        showResults();
+    }, [showResults]);
 
     return (
         <IonAccordion value={teamQuestion.id.toString()} >

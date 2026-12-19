@@ -1,7 +1,6 @@
-import axios from "axios";
 import apiClient, { ApiPath } from "../../config/apiClient";
+import { toApiError } from "../../config/apiError";
 import { AnswerReturnDTO, QuestionReturnDTO } from "../../config/dto";
-import i18n from "../../../../i18n";
 
 const BASE_URL = ApiPath.createPath('ADMIN', 'SURVEY');
 
@@ -10,14 +9,10 @@ export const getQuestions = async (): Promise<QuestionReturnDTO[]> => {
         const response = await apiClient.get<QuestionReturnDTO[]>(`${BASE_URL}`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else {
-                throw new Error(i18n.t('errors.questionsNotLoaded'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            401: 'errors.unauthorized',
+            default: 'errors.questionsNotLoaded',
+        });
     }
 }
 
@@ -26,18 +21,12 @@ export const getAnswersOfQuestion = async (questionId: number): Promise<AnswerRe
         const response = await apiClient.get<AnswerReturnDTO[]>(`${BASE_URL}/${questionId}/answers`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.questionNotFoundAlt'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 400) {
-                throw new Error(i18n.t('errors.questionNotEvaluable'));
-            } else {
-                throw new Error(i18n.t('errors.questionNotLoaded'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            404: 'errors.questionNotFoundAlt',
+            401: 'errors.unauthorized',
+            400: 'errors.questionNotEvaluable',
+            default: 'errors.questionNotLoaded',
+        });
     }
 }
 
@@ -46,18 +35,12 @@ export const getStatisticsOfQuestion = async (questionId: number): Promise<numbe
         const response = await apiClient.get<number[]>(`${BASE_URL}/${questionId}/statistics`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 404) {
-                throw new Error(i18n.t('errors.questionNotFoundAlt'));
-            } else if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else if (error.response?.status === 400) {
-                throw new Error(i18n.t('errors.questionNotEvaluable'));
-            } else {
-                throw new Error(i18n.t('errors.questionNotLoaded'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            404: 'errors.questionNotFoundAlt',
+            401: 'errors.unauthorized',
+            400: 'errors.questionNotEvaluable',
+            default: 'errors.questionNotLoaded',
+        });
     }
 }
 
@@ -66,13 +49,9 @@ export const getNumberOfAnswers = async (questionId: number): Promise<number> =>
         const response = await apiClient.get<number>(`${BASE_URL}/${questionId}/answers/count`);
         return response.data;
     } catch (error) {
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 401) {
-                throw new Error(i18n.t('errors.unauthorized'));
-            } else {
-                throw new Error(i18n.t('errors.questionNotLoaded'));
-            }
-        }
-        throw error;
+        throw toApiError(error, {
+            401: 'errors.unauthorized',
+            default: 'errors.questionNotLoaded',
+        });
     }
 }

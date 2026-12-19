@@ -30,8 +30,7 @@ const Venue: React.FC = () => {
     const { t } = useTranslation();
     const [rows, setRows] = useState<SwitchRow[]>([]);
     const switches = useMemo(() => rows.map(row => row.gameSwitch), [rows]);
-    const [plan, setPlan] = useState<FloorPlan>(createDefaultFloorPlan(0));
-    const [loaded, setLoaded] = useState(false);
+    const [plan, setPlan] = useState<FloorPlan>(() => createDefaultFloorPlan(0));
     const [buttonDisabled, setButtonDisabled] = useState(false);
     const baseLanguage = useBaseLanguage();
     const [editLanguage, setEditLanguage] = useState<Language>(baseLanguage);
@@ -41,6 +40,8 @@ const Venue: React.FC = () => {
     const [showToast, setShowToast] = useState(false);
 
     const location = useLocation();
+    const [loadedLocation, setLoadedLocation] = useState<typeof location | null>(null);
+    const loaded = loadedLocation === location;
 
     const showError = (message: string) => {
         setError(message);
@@ -50,7 +51,6 @@ const Venue: React.FC = () => {
 
     useEffect(() => {
         let active = true;
-        setLoaded(false);
         const loadVenue = async () => {
             const isAuthenticated = await PublicCookiesService.checkToken();
             if (!isAuthenticated) {
@@ -66,7 +66,7 @@ const Venue: React.FC = () => {
             const loadedPlan = parseFloorPlan(settings.floorPlan) ?? createDefaultFloorPlan(loadedSwitches.length);
             setRows(loadedSwitches.map(toSwitchRow));
             setPlan(syncSwitchMarkers(loadedPlan, loadedSwitches.length));
-            setLoaded(true);
+            setLoadedLocation(location);
         };
 
         loadVenue().catch(error => {
