@@ -18,8 +18,8 @@
     "ionic_build": "ionic build --prod"
   },
   "dependencies": {
-    "@ionic/react": "9.1.0",
-    "@ionic/react-router": "9.1.0",
+    "@ionic/react": "9.1.1",
+    "@ionic/react-router": "9.1.1",
     "@stomp/stompjs": "7.5.0",
     "axios": "1.22.0",
     "chart.js": "4.6.3",
@@ -30,11 +30,11 @@
     "jwt-decode": "4.0.0",
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
-    "react-chartjs-2": "6.0.0",
+    "react-chartjs-2": "6.0.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.3",
-    "react-router": "7.18.7",
-    "react-router-dom": "7.18.7",
+    "react-router": "7.18.8",
+    "react-router-dom": "7.18.8",
     "react-text-gradients": "1.0.2",
     "sockjs-client": "1.6.1",
     "swiper": "14.5.0"
