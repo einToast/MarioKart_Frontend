@@ -2,7 +2,6 @@ import { IonContent, IonIcon, IonPage } from "@ionic/react";
 import { addCircleOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import SurveyAdminContainer from "../../components/admin/SurveyAdminContainer";
 import SurveyAddModal from "../../components/modals/SurveyAddModal";
@@ -113,9 +112,9 @@ const SurveyAdmin: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('admin.dashboard.surveys')}
-                    </LinearGradient>
+                    </span>
                 </h2>
                 <button type="button" className="newSurvey"
                     onClick={() => setShowAddModal(true)}

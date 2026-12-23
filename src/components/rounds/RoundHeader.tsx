@@ -1,5 +1,4 @@
 import React from 'react';
-import { LinearGradient } from 'react-text-gradients';
 import { RoundHeaderProps } from '../../util/api/config/interfaces';
 import { IonSkeletonText } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
@@ -14,9 +13,9 @@ export const RoundHeader: React.FC<RoundHeaderProps> = ({ title, onOptionChange,
     return (
         <div className="flexStart roundHeader">
             <h1>
-                <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                <span className="gradientText">
                     {title}
-                </LinearGradient>
+                </span>
             </h1>
             {loading ? (
                 <div >

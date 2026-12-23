@@ -62,6 +62,15 @@ h3 {
     font-weight: 800;
 }
 
+.gradientText {
+    background-image: linear-gradient(to right, #BFB5F2, #8752F9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
 ion-tab-bar {
     border-top-left-radius: 25px;
     border-top-right-radius: 25px;

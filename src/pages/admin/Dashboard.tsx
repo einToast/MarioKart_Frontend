@@ -2,7 +2,6 @@ import { IonButton, IonContent, IonIcon, IonPage } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import '../RegisterTeam.css';
 
 import Toast from "../../components/Toast";
@@ -72,9 +71,9 @@ const Dashboard: React.FC = () => {
                 </div>
                 <div className={"contentLogin"}>
                     <h2>
-                        <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                        <span className="gradientText">
                             {t('admin.title')}
-                        </LinearGradient>
+                        </span>
                     </h2>
                     <h1>{t('admin.dashboard.title')}</h1>
                     <div className={"adminDashboard"}>

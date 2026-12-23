@@ -9,7 +9,6 @@ import {
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import Toast from "../components/Toast";
 import { LoginProps, User } from '../util/api/config/interfaces';
 import { PublicCookiesService, PublicRegistrationService, PublicSettingsService } from "../util/service";
@@ -111,9 +110,9 @@ const RegisterTeam: React.FC<LoginProps> = (props: LoginProps) => {
                 </IonRefresher>
                 <div className={"contentLogin"}>
                     <h2>
-                        <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                        <span className="gradientText">
                             {t('login.team')}
-                        </LinearGradient>
+                        </span>
                     </h2>
                     <h1>{t('register.title')}</h1>
                     <p>{t('register.description')}</p>

@@ -2,7 +2,6 @@ import { IonButton, IonContent, IonIcon, IonPage } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import { useTranslation } from 'react-i18next';
 import BackLink from "../../components/admin/BackLink";
 import TranslationLanguageTabs from "../../components/admin/TranslationLanguageTabs";
@@ -123,9 +122,9 @@ const HowToPlay: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('admin.howToPlay.title')}
-                    </LinearGradient>
+                    </span>
                 </h2>
                 <p>{t('admin.howToPlay.description')}</p>
                 {loaded && <div className="howToPlayVideo">

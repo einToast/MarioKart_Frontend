@@ -2,7 +2,6 @@ import { IonButton, IonContent, IonIcon, IonPage } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import '../RegisterTeam.css';
 
 import BackLink from "../../components/admin/BackLink";
@@ -187,9 +186,9 @@ const Control: React.FC = () => {
             <IonContent fullscreen className="no-scroll">
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('admin.control.title')}
-                    </LinearGradient>
+                    </span>
                 </h2>
                 <div className={"adminDashboard"}>
                     {(isSchedule &&

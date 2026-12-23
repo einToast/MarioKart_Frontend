@@ -2,7 +2,6 @@ import { IonButton, IonContent, IonIcon, IonPage, } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import TeamAdminContainer from "../../components/admin/TeamAdminContainer";
 import Toast from '../../components/Toast';
@@ -144,7 +143,7 @@ const Final: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>{t('admin.final.warning')}</LinearGradient>
+                    <span className="gradientText">{t('admin.final.warning')}</span>
                 </h2>
                 <p>{t('admin.final.confirm')}</p>
                 <div className="finalTeamsCount">
