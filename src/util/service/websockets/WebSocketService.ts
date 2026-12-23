@@ -1,7 +1,6 @@
 // src/services/WebSocketService.ts
 import { Client, Message } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
-import { WS_BASE_URL } from "../../api/config/constants";
+import { WS_BROKER_URL } from "../../api/config/constants";
 import { TopicListener } from '../../api/config/interfaces';
 
 export type ConnectionListener = (connected: boolean, reconnected: boolean) => void;
@@ -16,7 +15,7 @@ class WebSocketService {
 
     private constructor() {
         this.client = new Client({
-            webSocketFactory: () => new SockJS(WS_BASE_URL),
+            brokerURL: WS_BROKER_URL,
             reconnectDelay: 5000,
             heartbeatIncoming: 15000,
             heartbeatOutgoing: 15000,

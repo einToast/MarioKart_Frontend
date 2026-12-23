@@ -55,8 +55,6 @@ Cypress.Commands.add('stubApi', (method: Method, path: string, body?: unknown, s
 
 Cypress.Commands.add('stubBackend', () => {
     cy.intercept(`${API_URL}/**`, { statusCode: 501, body: 'not stubbed' }).as('unstubbed');
-    // SockJS probes this endpoint before opening the socket; the specs do not use live updates
-    cy.intercept(apiUrl('/ws/**'), { statusCode: 503, body: '' });
 
     cy.stubApi('GET', '/public/settings', {
         tournamentOpen: true,

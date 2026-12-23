@@ -1,5 +1,5 @@
 import apiClient, { ApiPath } from './apiClient';
-import { API_BASE_URL, WS_BASE_URL } from './constants';
+import { API_BASE_URL, WS_BASE_URL, WS_BROKER_URL } from './constants';
 
 describe('ApiPath.createPath', () => {
     it.each([
@@ -26,6 +26,7 @@ describe('base URLs', () => {
 
     it('builds the WebSocket base URL from the REACT_APP_BACKEND_WS_* variables', () => {
         expect(WS_BASE_URL).toBe('http://localhost:8080/api/ws');
+        expect(WS_BROKER_URL).toBe('ws://localhost:8080/api/ws/websocket');
     });
 });
 
