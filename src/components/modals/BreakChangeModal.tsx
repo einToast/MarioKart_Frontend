@@ -1,5 +1,4 @@
 import { IonButton, IonContent, IonIcon, IonModal } from '@ionic/react';
-import { differenceInMinutes } from "date-fns";
 import { arrowForwardOutline } from "ionicons/icons";
 import React, { useEffect, useId, useState } from 'react';
 import "../../pages/RegisterTeam.css";
@@ -60,7 +59,7 @@ const BreakChangeModal: React.FC<{ showModal: boolean, closeModal: (team: BreakM
     const [shownModal, setShownModal] = useState<boolean | null>(null);
     if (shownModal !== showModal) {
         setShownModal(showModal);
-        setBreakDuration(differenceInMinutes(new Date(aBreak.endTime), new Date(aBreak.startTime)));
+        setBreakDuration(Math.trunc((new Date(aBreak.endTime).getTime() - new Date(aBreak.startTime).getTime()) / 60_000));
         setBreakEnded(aBreak.breakEnded);
         setBeforeRound(aBreak.round?.id || -1);
     }
