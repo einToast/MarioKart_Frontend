@@ -6,7 +6,7 @@
       "type": "node-terminal",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "command": "npm run ionic_serve -- --external"
+      "command": "npm run dev -- --host --port 8100"
     }
   ]
 }
