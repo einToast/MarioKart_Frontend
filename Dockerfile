@@ -35,4 +35,4 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=10s \
     CMD curl --fail http://localhost:5000/healthcheck || exit 1
 
 ENTRYPOINT ["sh", "-c"]
-CMD ["node write-env.mjs dist && serve -s dist -l 5000"]
+CMD ["node write-env.mjs && serve -s dist -l 5000"]
