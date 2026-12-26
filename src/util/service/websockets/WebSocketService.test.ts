@@ -1,6 +1,5 @@
-import SockJS from 'sockjs-client';
 import { Client, stompClient } from '../../../test/stomp';
-import { WS_BASE_URL } from '../../api/config/constants';
+import { WS_BROKER_URL } from '../../api/config/constants';
 import WebSocketService from './WebSocketService';
 
 describe('WebSocketService', () => {
@@ -45,10 +44,8 @@ describe('WebSocketService', () => {
         });
     });
 
-    it('opens the socket through SockJS at the WebSocket base URL', () => {
-        stompClient().config.webSocketFactory?.();
-
-        expect(SockJS).toHaveBeenCalledWith(WS_BASE_URL);
+    it('connects to the WebSocket broker URL', () => {
+        expect(stompClient().config.brokerURL).toBe(WS_BROKER_URL);
     });
 
     it('tracks the connection state reported by the client', () => {

@@ -1,7 +1,6 @@
 import { IonContent, IonPage } from "@ionic/react";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import TeamAdminContainer from "../../components/admin/TeamAdminContainer";
 import Toast from "../../components/Toast";
@@ -61,7 +60,7 @@ const Teams: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>{t('admin.dashboard.teams')}</LinearGradient>
+                    <span className="gradientText">{t('admin.dashboard.teams')}</span>
                 </h2>
                 <h3>
                     {t('admin.teams.registeredCount', { count: teams.length })}

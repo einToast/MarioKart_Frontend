@@ -2,7 +2,6 @@ import { IonAccordionGroup, IonButton, IonCheckbox, IonContent, IonIcon, IonPage
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import PointsComponent from "../../components/admin/PointsComponent";
 import Toast from '../../components/Toast';
@@ -155,9 +154,9 @@ const Points: React.FC = () => {
                 <BackLink />
                 <div className={"flexStart"}>
                     <h2>
-                        <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                        <span className="gradientText">
                             {t('admin.dashboard.points')}
-                        </LinearGradient>
+                        </span>
                     </h2>
                     <div>
                         <select

@@ -1,7 +1,6 @@
 import { IonContent, IonPage } from "@ionic/react";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import FinalGraph from "../../components/graph/FinalGraph";
 import GroupGraph from "../../components/graph/GroupGraph";
@@ -55,9 +54,9 @@ const Results: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {isFinalSchedule ? t('admin.results.final') : t('admin.results.intermediate')}
-                    </LinearGradient>
+                    </span>
                 </h2>
 
                 <div className={"flexContainer"}>

@@ -77,7 +77,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      cssMinify: 'esbuild',
       rolldownOptions: {
         treeshake: {
           moduleSideEffects: [
@@ -114,7 +113,7 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: 'vendor-utils',
-                test: /node_modules[\\/](axios|sockjs-client|date-fns|js-cookie|jwt-decode|i18next|react-i18next)[\\/]|node_modules[\\/]@stomp[\\/]stompjs[\\/]/,
+                test: /node_modules[\\/](axios|js-cookie|i18next|react-i18next)[\\/]|node_modules[\\/]@stomp[\\/]stompjs[\\/]/,
                 priority: 20,
               },
               {

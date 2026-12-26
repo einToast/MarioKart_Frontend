@@ -16,7 +16,7 @@ Progressive Web App for managing a Mario Kart tournament: team registration, sch
 - Language: TypeScript
 - Framework: React 19 + Ionic 8
 - Build: Vite 7
-- Websockets: STOMP over SockJS
+- Websockets: STOMP over native WebSocket
 - Testing: Vitest (unit, jsdom) and Cypress (E2E)
 - Linting: ESLint (flat config) with React/TS plugins
 - Deployment: Docker + Docker Compose
@@ -73,12 +73,6 @@ npm run dev
 # http://localhost:5173
 ```
 
-### Alternative (Ionic CLI)
-
-```bash
-npm run ionic_serve
-```
-
 ### Available Scripts
 
 - `dev`: Start Vite dev server
@@ -91,8 +85,6 @@ npm run ionic_serve
 - `test.e2e.build`: Run the Cypress E2E tests against the production build (baseUrl `http://localhost:4173`)
 - `serve.integration`: Build the app and serve it on port 5173 for the integration tests
 - `test.integration`: Run the Cypress integration tests against the real backend
-- `ionic_serve`: Ionic dev server
-- `ionic_build`: Ionic production build
 
 ### Testing
 

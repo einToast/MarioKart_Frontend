@@ -1,7 +1,6 @@
 import { IonAccordionGroup, IonContent, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import Header from "../components/Header";
 import CheckBoxCard from "../components/survey/CheckBoxSurveyComponent";
 import FreeTextCard from "../components/survey/FreeTextSurveyComponent";
@@ -144,9 +143,9 @@ const Survey: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                     <IonRefresherContent refreshingSpinner="crescent" />
                 </IonRefresher>
                 <h1>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('survey.title')}
-                    </LinearGradient>
+                    </span>
                 </h1>
                 {currentQuestions.length > 0 ? (
                     <IonAccordionGroup value={openQuestion} onIonChange={handleAccordionChange}>

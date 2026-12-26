@@ -2,7 +2,6 @@ import { IonButton, IonContent, IonIcon, IonPage } from "@ionic/react";
 import { arrowForwardOutline } from 'ionicons/icons';
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import BackLink from "../../components/admin/BackLink";
 import FloorPlanEditor from "../../components/floorplan/FloorPlanEditor";
 import Toast from "../../components/Toast";
@@ -116,9 +115,9 @@ const Venue: React.FC = () => {
             <IonContent fullscreen>
                 <BackLink />
                 <h2>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('admin.venue.title')}
-                    </LinearGradient>
+                    </span>
                 </h2>
                 <TranslationLanguageTabs value={editLanguage} onChange={setEditLanguage} />
 

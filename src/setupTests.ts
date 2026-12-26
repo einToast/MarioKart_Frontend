@@ -11,9 +11,8 @@ import apiClient from './util/api/config/apiClient';
 import i18n from './i18n';
 import { DEFAULT_LANGUAGE, setBaseLanguage } from './i18n/languages';
 
-// The WebSocket layer would otherwise open a real SockJS connection as soon as it is imported
+// The WebSocket layer would otherwise open a real connection as soon as it is imported
 vi.mock('@stomp/stompjs', async () => await import('./test/stomp'));
-vi.mock('sockjs-client', () => ({ default: vi.fn() }));
 
 vi.mock('./util/service/websockets/reloadDelay', () => ({ MAX_RELOAD_DELAY_MS: 1000, reloadDelay: vi.fn(() => 0) }));
 

@@ -7,7 +7,6 @@ import {
 } from "ionicons/icons";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import FloorPlanView from "../components/floorplan/FloorPlanView";
 import Header from "../components/Header";
 import NotificationHelpModal from "../components/modals/NotificationHelpModal";
@@ -143,9 +142,9 @@ const Tab3: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                     />
                 </IonRefresher>
                 <h1>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('details.title')}
-                    </LinearGradient>
+                    </span>
                 </h1>
                 {floorPlan && floorPlan.elements.length > 0 && (
                     <>

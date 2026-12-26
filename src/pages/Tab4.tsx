@@ -1,7 +1,6 @@
 import { IonContent, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import Header from "../components/Header";
 import { HowToPlayRuleRow, ShowTab2Props, User } from '../util/api/config/interfaces';
 import { DEFAULT_VIDEO_URL, parseHowToPlay, toRuleRow, youtubeEmbedUrl } from '../util/layout/howToPlay';
@@ -65,9 +64,9 @@ const Tab4: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                     />
                 </IonRefresher>
                 <h1>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('howToPlay.title')}
-                    </LinearGradient>
+                    </span>
                 </h1>
                 <br />
                 {videoUrl && (

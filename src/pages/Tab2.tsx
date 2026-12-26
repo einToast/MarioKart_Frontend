@@ -1,7 +1,6 @@
 import { IonContent, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router";
-import { LinearGradient } from "react-text-gradients";
 import StaticTeamGraph from '../components/graph/StaticTeamGraph';
 import Header from "../components/Header";
 import SkeletonTeamStatistic from '../components/skeletons/SkeletonTeamStatistic';
@@ -93,9 +92,9 @@ const Tab2: React.FC<ShowTab2Props> = (props: ShowTab2Props) => {
                     />
                 </IonRefresher>
                 <h1>
-                    <LinearGradient gradient={['to right', '#BFB5F2 ,#8752F9']}>
+                    <span className="gradientText">
                         {t('ranking.title')}
-                    </LinearGradient>
+                    </span>
                 </h1>
                 {finalScheduleCreated ? (
                     <StaticTeamGraph teams={teams} />

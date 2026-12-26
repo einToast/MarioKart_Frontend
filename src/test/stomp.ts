@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 interface FakeClientConfig {
-    webSocketFactory?: () => unknown;
+    brokerURL?: string;
     reconnectDelay?: number;
     heartbeatIncoming?: number;
     heartbeatOutgoing?: number;
